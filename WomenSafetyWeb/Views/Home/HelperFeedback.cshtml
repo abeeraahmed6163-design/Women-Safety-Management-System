@@ -1,0 +1,54 @@
+@{
+    ViewData["Title"] = "Community feedback";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/safeher.css" asp-append-version="true" />
+}
+
+<main class="safeher-page feedback-page">
+    <section class="feedback-header">
+        <div>
+            <p class="eyebrow">KIND WORDS, SHARED</p>
+            <h1>Community notes</h1>
+            <p class="intro-copy">A few words from women who found support through SafeHer.</p>
+        </div>
+        <a class="button button-outline" asp-controller="Home" asp-action="Helper">← Back to Helper menu</a>
+    </section>
+
+    <section class="feedback-overview">
+        <div class="feedback-score">
+            <span class="eyebrow">YOUR COMMUNITY RATING</span>
+            <div class="score-line"><strong>4.9</strong><span class="score-stars" aria-label="4.9 out of 5 stars">★★★★★</span></div>
+            <p>Based on 12 thoughtful reviews</p>
+        </div>
+        <div class="feedback-thanks">
+            <span aria-hidden="true">✿</span>
+            <p><strong>Thank you for showing up.</strong><br />Your care has made someone’s day feel a little lighter.</p>
+        </div>
+    </section>
+
+    <section class="review-section">
+        <div class="section-heading">
+            <div><p class="eyebrow">NOTES FROM YOUR CIRCLE</p><h2>What seekers are saying</h2></div>
+            <span class="review-count">Recent first</span>
+        </div>
+        <div class="review-grid">
+            <article class="review-card">
+                <div class="review-top"><div class="avatar avatar-rose" aria-hidden="true">A</div><div><h3>Amara J.</h3><span>Walking companion · Nov 18</span></div><span class="review-stars" aria-label="5 out of 5 stars">★★★★★</span></div>
+                <blockquote>“Maya made sure I felt comfortable the whole way. I really appreciated having someone kind beside me.”</blockquote>
+                <span class="review-tag">Walking companion</span>
+            </article>
+            <article class="review-card">
+                <div class="review-top"><div class="avatar avatar-lilac" aria-hidden="true">N</div><div><h3>Nina R.</h3><span>Errand support · Nov 02</span></div><span class="review-stars" aria-label="5 out of 5 stars">★★★★★</span></div>
+                <blockquote>“She was so patient and easy to talk to. I felt much less nervous getting to my appointment.”</blockquote>
+                <span class="review-tag">Errand support</span>
+            </article>
+            <article class="review-card">
+                <div class="review-top"><div class="avatar avatar-sand" aria-hidden="true">L</div><div><h3>Leah M.</h3><span>Check-in call · Oct 21</span></div><span class="review-stars" aria-label="5 out of 5 stars">★★★★★</span></div>
+                <blockquote>“A reassuring voice at just the right time. Thank you for making sure I got home safely.”</blockquote>
+                <span class="review-tag">Check-in call</span>
+            </article>
+        </div>
+    </section>
+</main>

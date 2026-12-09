@@ -1,0 +1,136 @@
+@{
+    ViewData["Title"] = "Helper dashboard";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/safeher.css" asp-append-version="true" />
+}
+
+<main class="safeher-page helper-page">
+    <section class="welcome-row">
+        <div>
+            <p class="eyebrow">YOUR HELPER SPACE</p>
+            <h1>Good morning, Maya <span aria-hidden="true">✦</span></h1>
+            <p class="intro-copy">A little support can make a big difference. Here are women nearby who could use a hand.</p>
+        </div>
+        <a class="button button-outline switch-mode" asp-controller="Home" asp-action="SeekerRating">
+            <span aria-hidden="true">↗</span> Switch to Seeker
+        </a>
+    </section>
+
+    <section class="helper-summary" aria-label="Helper summary">
+        <div class="summary-profile">
+            <div class="avatar avatar-large" aria-hidden="true">M</div>
+            <div>
+                <p class="summary-label">YOUR HELPER PROFILE</p>
+                <h2>Maya Bennett</h2>
+                <p class="muted-copy">Here for our community since 2023</p>
+            </div>
+        </div>
+        <div class="summary-stat">
+            <span class="stat-icon" aria-hidden="true">♡</span>
+            <div><strong>12</strong><span>neighbors supported</span></div>
+        </div>
+        <div class="summary-stat">
+            <span class="stat-icon star-icon" aria-hidden="true">★</span>
+            <div><strong>4.9 <small>/ 5</small></strong><span>community rating</span></div>
+        </div>
+        <div class="availability">
+            <span class="availability-dot" aria-hidden="true"></span>
+            <span><strong>Available</strong><small>Requests are open</small></span>
+            <span class="toggle-visual" aria-hidden="true"><span></span></span>
+        </div>
+    </section>
+
+    <section class="dashboard-grid">
+        <aside class="helper-menu">
+            <p class="section-kicker">YOUR MENU</p>
+            <a class="menu-link is-active" href="#available-requests"><span aria-hidden="true">⌂</span> Available requests <b data-request-count>3</b></a>
+            <a class="menu-link" asp-controller="Home" asp-action="HelperFeedback"><span aria-hidden="true">♡</span> Kind words</a>
+            <a class="menu-link" asp-controller="Home" asp-action="SeekerRating"><span aria-hidden="true">✧</span> Rate a helper</a>
+            <div class="menu-note">
+                <span class="note-flower" aria-hidden="true">✿</span>
+                <p><strong>Care looks good on you.</strong><br />Every small act helps someone feel safer.</p>
+            </div>
+        </aside>
+
+        <div class="requests-column" id="available-requests">
+            <div class="section-heading">
+                <div>
+                    <p class="eyebrow">NEAR YOUR NEIGHBORHOOD</p>
+                    <h2>Available requests <span class="count-pill" data-request-count>3</span></h2>
+                </div>
+                <button class="filter-button" type="button" aria-label="Request filters">☷ <span>Nearby</span></button>
+            </div>
+
+            <article class="request-card" data-request-card>
+                <div class="request-topline">
+                    <span class="request-type"><span aria-hidden="true">✿</span> Walking companion</span>
+                    <span class="request-time">8 min ago</span>
+                </div>
+                <div class="request-person">
+                    <div class="avatar avatar-rose" aria-hidden="true">A</div>
+                    <div><h3>Amara, 28</h3><p>0.6 miles away <span>·</span> Riverside</p></div>
+                    <span class="request-status status-open" data-status>Waiting for a helper</span>
+                </div>
+                <p class="request-description">Would feel safer walking home from the evening shift. Meet at the Willow Street bus stop.</p>
+                <div class="request-meta"><span>Today, 8:30 PM</span><span>About 20 minutes</span><span>Public meetup</span></div>
+                <p class="progress-note" data-progress-note hidden></p>
+                <div class="request-actions" data-actions>
+                    <span class="trusted-note"><span aria-hidden="true">♧</span> Community verified</span>
+                    <button class="button button-primary" type="button" data-action="accept">Accept request <span aria-hidden="true">→</span></button>
+                </div>
+            </article>
+
+            <article class="request-card" data-request-card>
+                <div class="request-topline">
+                    <span class="request-type"><span aria-hidden="true">⌂</span> Errand support</span>
+                    <span class="request-time">21 min ago</span>
+                </div>
+                <div class="request-person">
+                    <div class="avatar avatar-lilac" aria-hidden="true">N</div>
+                    <div><h3>Nina, 34</h3><p>1.2 miles away <span>·</span> Oakwood</p></div>
+                    <span class="request-status status-open" data-status>Waiting for a helper</span>
+                </div>
+                <p class="request-description">Looking for someone to accompany me to pick up a prescription before the pharmacy closes.</p>
+                <div class="request-meta"><span>Today, before 6:00 PM</span><span>About 30 minutes</span><span>Daytime support</span></div>
+                <p class="progress-note" data-progress-note hidden></p>
+                <div class="request-actions" data-actions>
+                    <span class="trusted-note"><span aria-hidden="true">♧</span> Community verified</span>
+                    <button class="button button-primary" type="button" data-action="accept">Accept request <span aria-hidden="true">→</span></button>
+                </div>
+            </article>
+
+            <article class="request-card" data-request-card>
+                <div class="request-topline">
+                    <span class="request-type"><span aria-hidden="true">☼</span> Check-in call</span>
+                    <span class="request-time">36 min ago</span>
+                </div>
+                <div class="request-person">
+                    <div class="avatar avatar-sand" aria-hidden="true">L</div>
+                    <div><h3>Leah, 24</h3><p>2.1 miles away <span>·</span> Fern Hill</p></div>
+                    <span class="request-status status-open" data-status>Waiting for a helper</span>
+                </div>
+                <p class="request-description">A friendly call while I wait for my rideshare after an appointment would mean a lot.</p>
+                <div class="request-meta"><span>Today, 7:15 PM</span><span>About 15 minutes</span><span>Remote support</span></div>
+                <p class="progress-note" data-progress-note hidden></p>
+                <div class="request-actions" data-actions>
+                    <span class="trusted-note"><span aria-hidden="true">♧</span> Community verified</span>
+                    <button class="button button-primary" type="button" data-action="accept">Accept request <span aria-hidden="true">→</span></button>
+                </div>
+            </article>
+        </div>
+
+        <aside class="care-card">
+            <div class="care-illustration" aria-hidden="true"><span>✿</span><i></i><b></b></div>
+            <p class="eyebrow">A GENTLE REMINDER</p>
+            <h2>Help at your own pace.</h2>
+            <p>Choose the requests that feel right for you. Your safety and comfort matter, too.</p>
+            <a asp-controller="Home" asp-action="HelperFeedback">Read community notes <span aria-hidden="true">→</span></a>
+        </aside>
+    </section>
+</main>
+
+@section Scripts {
+    <script src="~/js/safeher.js" asp-append-version="true"></script>
+}
