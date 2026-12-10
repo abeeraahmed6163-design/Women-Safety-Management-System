@@ -1,8 +1,186 @@
+﻿
 @{
-    ViewData["Title"] = "Home Page";
+    ViewData["Title"] = "Home";
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
-</div>
+@section Styles {
+    <link rel="stylesheet" href="~/css/safeher.css" asp-append-version="true" />
+}
+
+<main class="safeher-page home-page">
+
+    <!-- HERO SECTION -->
+    <section class="home-hero">
+        <div class="hero-content">
+            <p class="eyebrow">WELCOME TO SAFEHER</p>
+
+            <h1>
+                Together, we create
+                <span>a safer tomorrow.</span>
+            </h1>
+
+            <p class="hero-description">
+                A supportive community where women can connect,
+                find assistance and feel more confident navigating
+                their everyday lives.
+            </p>
+
+            <div class="hero-buttons">
+                <a href="#join" class="button button-primary">
+                    Become a Member <span>→</span>
+                </a>
+
+                <a href="#about" class="button button-outline">
+                    Discover SafeHer
+                </a>
+            </div>
+
+            <div class="hero-note">
+                <span>♡</span>
+                A little care can make a big difference.
+            </div>
+        </div>
+
+        <div class="hero-art">
+            <div class="hero-image-card">
+                <div class="hero-decoration decoration-one">✿</div>
+                <div class="hero-decoration decoration-two">✧</div>
+
+                <div class="hero-illustration">
+                    <span class="illustration-flower">✿</span>
+                    <span class="illustration-heart">♡</span>
+                    <div class="illustration-circle">
+                        <span>✦</span>
+                    </div>
+                </div>
+
+                <div class="hero-caption">
+                    <span class="caption-icon">♡</span>
+                    <div>
+                        <strong>Stronger together</strong>
+                        <small>Support starts with community.</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ABOUT SECTION -->
+    <section class="home-about" id="about">
+        <div class="about-heading">
+            <p class="eyebrow">A COMMUNITY THAT CARES</p>
+            <h2>Because everyone deserves to feel supported.</h2>
+        </div>
+
+        <p class="about-description">
+            SafeHer is designed to bring women together through
+            community support and meaningful connections. Whether
+            someone needs a helping hand or wishes to offer support,
+            SafeHer provides a space where kindness and care come first.
+        </p>
+    </section>
+
+    <!-- SERVICES SECTION -->
+    <section class="home-services" id="services">
+        <div class="section-intro">
+            <p class="eyebrow">WHAT WE OFFER</p>
+            <h2>Support in different ways.</h2>
+            <p>Small acts of kindness can make everyday experiences easier.</p>
+        </div>
+
+        <div class="service-grid">
+
+            <article class="service-card">
+                <span class="service-icon">♡</span>
+                <h3>Walking Companion</h3>
+                <p>
+                    Connect with a community member for companionship
+                    when travelling to everyday destinations.
+                </p>
+            </article>
+
+            <article class="service-card">
+                <span class="service-icon">✿</span>
+                <h3>Community Assistance</h3>
+                <p>
+                    Find support with everyday errands and activities
+                    through a caring community.
+                </p>
+            </article>
+
+            <article class="service-card">
+                <span class="service-icon">☏</span>
+                <h3>Check-in Calls</h3>
+                <p>
+                    Stay connected through friendly calls and
+                    supportive conversations.
+                </p>
+            </article>
+
+            <article class="service-card">
+                <span class="service-icon">✧</span>
+                <h3>Community Feedback</h3>
+                <p>
+                    Share experiences and build trust through
+                    thoughtful community feedback.
+                </p>
+            </article>
+
+        </div>
+    </section>
+
+    <!-- HOW IT WORKS -->
+    <section class="home-how">
+        <div class="section-intro">
+            <p class="eyebrow">SIMPLE AND SUPPORTIVE</p>
+            <h2>How SafeHer works.</h2>
+        </div>
+
+        <div class="steps-grid">
+            <article class="step-card">
+                <span class="step-number">01</span>
+                <h3>Create an account</h3>
+                <p>Join the SafeHer community and set up your profile.</p>
+            </article>
+
+            <article class="step-card">
+                <span class="step-number">02</span>
+                <h3>Connect</h3>
+                <p>Find support or explore opportunities to help others.</p>
+            </article>
+
+            <article class="step-card">
+                <span class="step-number">03</span>
+                <h3>Support each other</h3>
+                <p>Build meaningful connections through everyday kindness.</p>
+            </article>
+        </div>
+    </section>
+
+    <!-- JOIN SECTION -->
+    <section class="home-join" id="join">
+        <div>
+            <p class="eyebrow">BE PART OF SOMETHING GOOD</p>
+            <h2>Kindness begins with connection.</h2>
+            <p>
+                Join a community that believes in helping,
+                supporting and uplifting one another.
+            </p>
+        </div>
+
+        <a class="button button-primary" asp-controller="Home"
+           asp-action="Register">
+            Join SafeHer <span>→</span>
+        </a>
+    </section>
+
+    <!-- CONTACT SECTION -->
+    <section class="home-contact" id="contact">
+        <p class="eyebrow">STAY CONNECTED</p>
+        <h2>We're here to build a caring community.</h2>
+        <p>SafeHer · A little care goes a long way.</p>
+    </section>
+
+</main>
+
+

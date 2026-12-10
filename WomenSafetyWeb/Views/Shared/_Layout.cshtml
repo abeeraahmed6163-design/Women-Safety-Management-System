@@ -12,27 +12,53 @@
 </head>
 <body>
     <header>
-        <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-light bg-white border-bottom box-shadow mb-3 safeher-nav">
-            <div class="container-fluid">
-                <a class="navbar-brand safeher-brand" asp-area="" asp-controller="Home" asp-action="Helper">
-                    <span class="safeher-brand-mark" aria-hidden="true">S</span> SafeHer
-                </a>
-                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" aria-controls="navbarSupportedContent"
-                        aria-expanded="false" aria-label="Toggle navigation">
-                    <span class="navbar-toggler-icon"></span>
-                </button>
-                <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
-                    <ul class="navbar-nav flex-grow-1">
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Helper">Helper dashboard</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="HelperFeedback">Community feedback</a>
-                        </li>
-                    </ul>
-                </div>
-            </div>
-        </nav>
+       
+<nav class="navbar navbar-expand-lg navbar-light safeher-nav">
+    <div class="container-fluid">
+        <a class="navbar-brand safeher-brand"
+           asp-controller="Home" asp-action="Index">
+            <span class="safeher-brand-mark">S</span> SafeHer
+        </a>
+
+        <button class="navbar-toggler" type="button"
+                data-bs-toggle="collapse"
+                data-bs-target="#safeherNavbar"
+                aria-controls="safeherNavbar"
+                aria-expanded="false"
+                aria-label="Toggle navigation">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+
+        <div class="collapse navbar-collapse" id="safeherNavbar">
+            <ul class="navbar-nav ms-auto align-items-lg-center">
+                <li class="nav-item">
+                    <a class="nav-link" asp-controller="Home"
+                       asp-action="Index">Home</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="#about">About</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="#services">Services</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="#contact">Contact</a>
+                </li>
+                <li class="nav-item ms-lg-3">
+                    <a class="button button-outline nav-login"
+                       asp-controller="Home" asp-action="Login">
+                        Login
+                    </a>
+                </li>
+                <li class="nav-item ms-lg-2">
+                    <a class="button button-primary nav-join"
+                       href="#join">Join Us</a>
+                </li>
+            </ul>
+        </div>
+    </div>
+</nav>
+
     </header>
     <div class="container">
         <main role="main" class="pb-3">
