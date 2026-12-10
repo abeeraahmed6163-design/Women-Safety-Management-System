@@ -1,0 +1,278 @@
+
+@{
+    ViewData["Title"] = "Admin Dashboard";
+    Layout = null;
+}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>SafeHer | Admin Dashboard</title>
+
+    <link rel="stylesheet" href="~/css/admin-dashboard.css" />
+</head>
+
+<body>
+
+    <div class="admin-layout">
+
+        <!-- SIDEBAR -->
+        <aside class="admin-sidebar">
+
+            <a href="/Admin" class="safeher-brand">
+                <span class="safeher-brand-mark">S</span>
+                <span>SafeHer</span>
+            </a>
+
+            <div class="sidebar-heading">ADMIN PANEL</div>
+
+            <nav class="sidebar-nav">
+
+                <a href="/Admin" class="sidebar-link active">
+                    <span class="nav-icon">⌂</span>
+                    <span>Dashboard</span>
+                </a>
+
+                <a href="/Admin/SafetyTips" class="sidebar-link">
+                    <span class="nav-icon">♡</span>
+                    <span>Safety Tips</span>
+                </a>
+
+                <a href="/Admin/Applications" class="sidebar-link">
+                    <span class="nav-icon">♧</span>
+                    <span>Helper Applications</span>
+                </a>
+
+                <a href="/Admin/Users" class="sidebar-link">
+                    <span class="nav-icon">♙</span>
+                    <span>Manage Users</span>
+                </a>
+
+                <a href="/Admin/Requests" class="sidebar-link">
+                    <span class="nav-icon">⌖</span>
+                    <span>Safety Requests</span>
+                </a>
+
+                <a href="/Admin/Reports" class="sidebar-link">
+                    <span class="nav-icon">▤</span>
+                    <span>Reports</span>
+                </a>
+
+            </nav>
+
+            <div class="sidebar-note">
+                <span class="note-flower">✿</span>
+                <h3>A safer space starts with care.</h3>
+                <p>Manage the platform and help keep the SafeHer community protected.</p>
+            </div>
+
+            <a href="/" class="sidebar-logout">
+                <span>↩</span>
+                Back to Website
+            </a>
+
+        </aside>
+
+
+        <!-- MAIN CONTENT -->
+        <main class="admin-main">
+
+            <!-- TOP BAR -->
+            <header class="admin-topbar">
+
+                <div>
+                    <p class="topbar-label">SAFEHER MANAGEMENT</p>
+                    <p class="topbar-subtitle">Administration Panel</p>
+                </div>
+
+                <div class="admin-profile">
+                    <div class="admin-avatar">A</div>
+                    <div>
+                        <strong>Administrator</strong>
+                        <span>Platform Admin</span>
+                    </div>
+                </div>
+
+            </header>
+
+
+            <!-- PAGE INTRODUCTION -->
+            <section class="welcome-section">
+
+                <div>
+                    <p class="eyebrow">YOUR CONTROL CENTER</p>
+                    <h1>Welcome back, <span>Admin.</span></h1>
+                    <p class="welcome-description">
+                        Here's an overview of what's happening in your SafeHer community.
+                    </p>
+                </div>
+
+                <div class="date-label">
+                    <span>✧</span> Admin Dashboard
+                </div>
+
+            </section>
+
+
+            <!-- OVERVIEW CARDS -->
+            <section class="stats-grid">
+
+                <article class="stat-card">
+                    <div class="stat-top">
+                        <span class="stat-label">TOTAL USERS</span>
+                        <span class="stat-icon">♙</span>
+                    </div>
+                    <h2>248</h2>
+                    <p>Registered community members</p>
+                </article>
+
+                <article class="stat-card">
+                    <div class="stat-top">
+                        <span class="stat-label">PENDING APPLICATIONS</span>
+                        <span class="stat-icon">♧</span>
+                    </div>
+                    <h2>08</h2>
+                    <p>Helper applications awaiting review</p>
+                </article>
+
+                <article class="stat-card">
+                    <div class="stat-top">
+                        <span class="stat-label">SAFETY REQUESTS</span>
+                        <span class="stat-icon">♡</span>
+                    </div>
+                    <h2>12</h2>
+                    <p>Requests requiring attention</p>
+                </article>
+
+                <article class="stat-card">
+                    <div class="stat-top">
+                        <span class="stat-label">PUBLISHED TIPS</span>
+                        <span class="stat-icon">✿</span>
+                    </div>
+                    <h2>36</h2>
+                    <p>Safety tips available to users</p>
+                </article>
+
+            </section>
+
+
+            <!-- DASHBOARD CONTENT -->
+            <section class="dashboard-content">
+
+                <!-- QUICK ACTIONS -->
+                <div class="content-panel">
+
+                    <div class="panel-heading">
+                        <div>
+                            <p class="section-kicker">MANAGE YOUR PLATFORM</p>
+                            <h2>Quick Actions</h2>
+                        </div>
+                    </div>
+
+                    <div class="quick-actions-grid">
+
+                        <a href="/Admin/SafetyTips" class="action-card">
+                            <span class="action-icon">✿</span>
+                            <div>
+                                <h3>Manage Safety Tips</h3>
+                                <p>Add, edit or remove safety tips.</p>
+                            </div>
+                            <span class="action-arrow">→</span>
+                        </a>
+
+                        <a href="/Admin/Applications" class="action-card">
+                            <span class="action-icon">♧</span>
+                            <div>
+                                <h3>Review Applications</h3>
+                                <p>Approve or reject helper applications.</p>
+                            </div>
+                            <span class="action-arrow">→</span>
+                        </a>
+
+                        <a href="/Admin/Users" class="action-card">
+                            <span class="action-icon">♙</span>
+                            <div>
+                                <h3>Manage Users</h3>
+                                <p>View, block or unblock users.</p>
+                            </div>
+                            <span class="action-arrow">→</span>
+                        </a>
+
+                        <a href="/Admin/Requests" class="action-card">
+                            <span class="action-icon">⌖</span>
+                            <div>
+                                <h3>Monitor Requests</h3>
+                                <p>Review submitted safety requests.</p>
+                            </div>
+                            <span class="action-arrow">→</span>
+                        </a>
+
+                    </div>
+
+                </div>
+
+
+                <!-- RECENT ACTIVITY -->
+                <div class="content-panel activity-panel">
+
+                    <div class="panel-heading">
+                        <div>
+                            <p class="section-kicker">PLATFORM UPDATES</p>
+                            <h2>Recent Activity</h2>
+                        </div>
+
+                        <a href="/Admin/Reports" class="view-all-link">
+                            View Reports →
+                        </a>
+                    </div>
+
+                    <div class="activity-list">
+
+                        <div class="activity-item">
+                            <span class="activity-dot mauve-dot"></span>
+                            <div class="activity-details">
+                                <strong>New helper application received</strong>
+                                <p>A new application is waiting for admin review.</p>
+                            </div>
+                            <span class="activity-time">Pending</span>
+                        </div>
+
+                        <div class="activity-item">
+                            <span class="activity-dot rose-dot"></span>
+                            <div class="activity-details">
+                                <strong>Safety request submitted</strong>
+                                <p>A user has submitted a new safety request.</p>
+                            </div>
+                            <span class="activity-time">New</span>
+                        </div>
+
+                        <div class="activity-item">
+                            <span class="activity-dot green-dot"></span>
+                            <div class="activity-details">
+                                <strong>Safety tips section</strong>
+                                <p>Published tips are available for community members.</p>
+                            </div>
+                            <span class="activity-time">Updated</span>
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </section>
+
+
+            <!-- FOOTER -->
+            <footer class="admin-footer">
+                <p>© 2026 SafeHer. A safer community through care and support.</p>
+                <span>Made with care ♡</span>
+            </footer>
+
+        </main>
+
+    </div>
+
+</body>
+</html>
