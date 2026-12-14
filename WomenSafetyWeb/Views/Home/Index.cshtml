@@ -26,7 +26,9 @@
             </p>
 
             <div class="hero-buttons">
-                <a href="#join" class="button button-primary">
+                <a asp-controller="Auth"
+                   asp-action="Register"
+                   class="button button-primary">
                     Become a Member <span>→</span>
                 </a>
 
@@ -168,7 +170,8 @@
             </p>
         </div>
 
-        <a class="button button-primary" asp-controller="Home"
+        <a class="button button-primary"
+           asp-controller="Auth"
            asp-action="Register">
             Join SafeHer <span>→</span>
         </a>
@@ -182,5 +185,6 @@
     </section>
 
 </main>
+
 
 

@@ -1,65 +1,105 @@
-﻿<!DOCTYPE html>
+﻿
+<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
     <title>@ViewData["Title"] - SafeHer</title>
+
     <script type="importmap"></script>
+
+    <!-- Bootstrap CSS -->
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+
+    <!-- Existing project CSS -->
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/WomenSafetyWeb.styles.css" asp-append-version="true" />
+
+    <!-- SafeHer custom CSS -->
+    <link rel="stylesheet" href="~/css/safeher.css" asp-append-version="true" />
+
     @await RenderSectionAsync("Styles", required: false)
 </head>
+
 <body>
+
     <header>
-       
-<nav class="navbar navbar-expand-lg navbar-light safeher-nav">
-    <div class="container-fluid">
-        <a class="navbar-brand safeher-brand"
-           asp-controller="Home" asp-action="Index">
-            <span class="safeher-brand-mark">S</span> SafeHer
-        </a>
+        <nav class="navbar navbar-expand-lg navbar-light safeher-nav">
+            <div class="container-fluid">
 
-        <button class="navbar-toggler" type="button"
-                data-bs-toggle="collapse"
-                data-bs-target="#safeherNavbar"
-                aria-controls="safeherNavbar"
-                aria-expanded="false"
-                aria-label="Toggle navigation">
-            <span class="navbar-toggler-icon"></span>
-        </button>
+                <a class="navbar-brand safeher-brand"
+                   asp-controller="Home"
+                   asp-action="Index">
 
-        <div class="collapse navbar-collapse" id="safeherNavbar">
-            <ul class="navbar-nav ms-auto align-items-lg-center">
-                <li class="nav-item">
-                    <a class="nav-link" asp-controller="Home"
-                       asp-action="Index">Home</a>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link" href="#about">About</a>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link" href="#services">Services</a>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link" href="#contact">Contact</a>
-                </li>
-                <li class="nav-item ms-lg-3">
-                    <a class="button button-outline nav-login"
-                       asp-controller="Home" asp-action="Login">
-                        Login
-                    </a>
-                </li>
-                <li class="nav-item ms-lg-2">
-                    <a class="button button-primary nav-join"
-                       href="#join">Join Us</a>
-                </li>
-            </ul>
-        </div>
-    </div>
-</nav>
+                    <span class="safeher-brand-mark">S</span> SafeHer
 
+                </a>
+
+                <button class="navbar-toggler"
+                        type="button"
+                        data-bs-toggle="collapse"
+                        data-bs-target="#safeherNavbar"
+                        aria-controls="safeherNavbar"
+                        aria-expanded="false"
+                        aria-label="Toggle navigation">
+
+                    <span class="navbar-toggler-icon"></span>
+
+                </button>
+
+                <div class="collapse navbar-collapse" id="safeherNavbar">
+
+                    <ul class="navbar-nav ms-auto align-items-lg-center">
+
+                        <li class="nav-item">
+                            <a class="nav-link"
+                               asp-controller="Home"
+                               asp-action="Index">
+                                Home
+                            </a>
+                        </li>
+
+                        <li class="nav-item">
+                            <a class="nav-link" href="#about">
+                                About
+                            </a>
+                        </li>
+
+                        <li class="nav-item">
+                            <a class="nav-link" href="#services">
+                                Services
+                            </a>
+                        </li>
+
+                        <li class="nav-item">
+                            <a class="nav-link" href="#contact">
+                                Contact
+                            </a>
+                        </li>
+
+                        <li class="nav-item ms-lg-3">
+                            <a class="button button-outline nav-login"
+                               asp-controller="Auth"
+                               asp-action="Login">
+                                Login
+                            </a>
+                        </li>
+
+                        <li class="nav-item ms-lg-2">
+                            <a class="button button-primary nav-join"
+                               href="#join">
+                                Join Us
+                            </a>
+                        </li>
+
+                    </ul>
+
+                </div>
+            </div>
+        </nav>
     </header>
+
     <div class="container">
         <main role="main" class="pb-3">
             @RenderBody()
@@ -71,9 +111,14 @@
             <span>SafeHer · A little care goes a long way.</span>
         </div>
     </footer>
+
+    <!-- JavaScript files -->
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
     <script src="~/js/site.js" asp-append-version="true"></script>
+
     @await RenderSectionAsync("Scripts", required: false)
+
 </body>
 </html>
+

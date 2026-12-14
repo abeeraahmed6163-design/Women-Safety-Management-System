@@ -1201,3 +1201,193 @@ body {
     }
 }
 
+
+/* AUTHENTICATION PAGE */
+
+.auth-container {
+    min-height: 75vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 40px 20px;
+}
+
+.auth-card {
+    width: 100%;
+    max-width: 480px;
+    background: var(--safeher-white);
+    padding: 55px 40px;
+    border: 1px solid var(--safeher-border);
+    border-radius: 24px;
+    text-align: center;
+    box-shadow: 0 12px 35px rgba(65, 49, 61, 0.08);
+}
+
+.auth-card h1 {
+    color: var(--safeher-ink);
+    font-family: Georgia, serif;
+    font-size: 36px;
+    margin-bottom: 15px;
+}
+
+.auth-subtitle {
+    color: var(--safeher-muted);
+    line-height: 1.7;
+    margin-bottom: 35px;
+}
+
+.auth-options {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.auth-btn {
+    display: block;
+    padding: 15px;
+    border-radius: 12px;
+    text-decoration: none;
+    font-weight: 600;
+    transition: 0.2s ease;
+}
+
+.login-btn {
+    background: var(--safeher-mauve);
+    color: white;
+}
+
+.register-btn {
+    background: var(--safeher-cream);
+    color: var(--safeher-ink);
+    border: 1px solid var(--safeher-rose);
+}
+
+.auth-btn:hover {
+    transform: translateY(-2px);
+    opacity: 0.9;
+}
+
+.auth-footer {
+    margin-top: 30px;
+    color: var(--safeher-muted);
+    font-size: 13px;
+}
+
+
+/* =================================
+   SAFEHER REGISTRATION PAGE
+================================= */
+
+.register-card {
+    max-width: 650px;
+    text-align: left;
+    padding: 45px;
+}
+
+.register-card h1 {
+    text-align: center;
+    font-size: 32px;
+}
+
+.register-card .auth-subtitle {
+    text-align: center;
+}
+
+.register-card h3 {
+    color: var(--safeher-ink);
+    font-family: Georgia, serif;
+    font-size: 21px;
+    font-weight: 500;
+    margin: 28px 0 18px;
+}
+
+.register-card .section-description {
+    color: var(--safeher-muted);
+    font-size: 14px;
+    line-height: 1.6;
+    margin-bottom: 20px;
+}
+
+.form-group {
+    margin-bottom: 18px;
+}
+
+.form-group label {
+    display: block;
+    color: var(--safeher-ink);
+    font-size: 14px;
+    font-weight: 600;
+    margin-bottom: 8px;
+}
+
+.form-group input,
+.form-group textarea {
+    width: 100%;
+    padding: 13px 15px;
+    border: 1px solid var(--safeher-border);
+    border-radius: 10px;
+    background: #FFFBFA;
+    color: var(--safeher-ink);
+    font: inherit;
+    font-size: 14px;
+    outline: none;
+}
+
+.form-group input:focus,
+.form-group textarea:focus {
+    border-color: var(--safeher-mauve);
+    box-shadow: 0 0 0 3px rgba(181, 141, 175, 0.15);
+}
+
+.form-group textarea {
+    resize: vertical;
+}
+
+.register-card hr {
+    border: 0;
+    border-top: 1px solid var(--safeher-border);
+    margin: 28px 0;
+}
+
+.register-card button {
+    width: 100%;
+    border: none;
+    cursor: pointer;
+    font: inherit;
+    margin-top: 15px;
+}
+
+.register-card .auth-footer {
+    text-align: center;
+}
+
+.register-card .auth-footer a {
+    color: var(--safeher-mauve);
+    font-weight: 600;
+    text-decoration: none;
+}
+
+@media (max-width: 600px) {
+    .register-card {
+        padding: 28px 20px;
+    }
+}
+/* Center Login Button */
+.login-card form {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.login-card form .form-group {
+    width: 100%;
+}
+
+.login-card form .login-btn {
+    width: 100%;
+    max-width: 250px;
+    display: block;
+    margin: 20px auto 0;
+}
+
+

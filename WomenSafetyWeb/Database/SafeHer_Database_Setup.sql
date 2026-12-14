@@ -1,0 +1,172 @@
+
+USE SafeHerDB;
+GO
+
+-- =============================================
+-- 1. USERS TABLE
+-- =============================================
+
+IF OBJECT_ID('dbo.Users', 'U') IS NULL
+BEGIN
+    CREATE TABLE dbo.Users
+    (
+        UserId INT IDENTITY(1,1) PRIMARY KEY,
+        FullName NVARCHAR(100) NOT NULL,
+        Email NVARCHAR(150) NOT NULL,
+        PhoneNumber NVARCHAR(20) NOT NULL,
+        Address NVARCHAR(250) NULL,
+        PasswordHash NVARCHAR(255) NOT NULL,
+
+        -- Retained for compatibility; not an exclusive user role
+        Role NVARCHAR(20) NOT NULL
+            CONSTRAINT DF_Users_Role DEFAULT '',
+
+        IsEmailVerified BIT NOT NULL
+            CONSTRAINT DF_Users_IsEmailVerified DEFAULT 0,
+
+        CreatedAt DATETIME2 NOT NULL DEFAULT GETDATE(),
+
+        CONSTRAINT UQ_Users_Email UNIQUE (Email)
+    );
+END
+GO
+
+-- =============================================
+-- 2. EMERGENCY CONTACTS TABLE
+-- =============================================
+
+IF OBJECT_ID('dbo.EmergencyContacts', 'U') IS NULL
+BEGIN
+    CREATE TABLE dbo.EmergencyContacts
+    (
+        ContactId INT IDENTITY(1,1) PRIMARY KEY,
+        UserId INT NOT NULL,
+        ContactName NVARCHAR(100) NOT NULL,
+        Relationship NVARCHAR(50) NULL,
+        PhoneNumber NVARCHAR(20) NOT NULL,
+
+        CONSTRAINT FK_EmergencyContacts_Users
+            FOREIGN KEY (UserId)
+            REFERENCES dbo.Users(UserId)
+            ON DELETE CASCADE
+    );
+END
+GO
+
+-- =============================================
+-- 3. HELP REQUESTS TABLE
+-- =============================================
+
+IF OBJECT_ID('dbo.HelpRequests', 'U') IS NULL
+BEGIN
+    CREATE TABLE dbo.HelpRequests
+    (
+        RequestId INT IDENTITY(1,1) PRIMARY KEY,
+        SeekerId INT NOT NULL,
+        HelperId INT NULL,
+        RequestType NVARCHAR(100) NOT NULL,
+        Description NVARCHAR(500) NULL,
+        RequestDate DATETIME2 NOT NULL DEFAULT GETDATE(),
+        Status NVARCHAR(30) NOT NULL DEFAULT 'Pending',
+
+        CONSTRAINT FK_HelpRequests_Seeker
+            FOREIGN KEY (SeekerId)
+            REFERENCES dbo.Users(UserId),
+
+        CONSTRAINT FK_HelpRequests_Helper
+            FOREIGN KEY (HelperId)
+            REFERENCES dbo.Users(UserId)
+    );
+END
+GO
+
+-- =============================================
+-- 4. FEEDBACK TABLE
+-- =============================================
+
+IF OBJECT_ID('dbo.Feedback', 'U') IS NULL
+BEGIN
+    CREATE TABLE dbo.Feedback
+    (
+        FeedbackId INT IDENTITY(1,1) PRIMARY KEY,
+        FromUserId INT NOT NULL,
+        ToUserId INT NOT NULL,
+        Rating INT NOT NULL,
+        Comment NVARCHAR(500) NULL,
+        CreatedAt DATETIME2 NOT NULL DEFAULT GETDATE(),
+
+        CONSTRAINT CK_Feedback_Rating
+            CHECK (Rating BETWEEN 1 AND 5),
+
+        CONSTRAINT FK_Feedback_FromUser
+            FOREIGN KEY (FromUserId)
+            REFERENCES dbo.Users(UserId),
+
+        CONSTRAINT FK_Feedback_ToUser
+            FOREIGN KEY (ToUserId)
+            REFERENCES dbo.Users(UserId)
+    );
+END
+GO
+
+-- =============================================
+-- 5. EMAIL VERIFICATIONS TABLE
+-- =============================================
+
+IF OBJECT_ID('dbo.EmailVerifications', 'U') IS NULL
+BEGIN
+    CREATE TABLE dbo.EmailVerifications
+    (
+        VerificationId INT IDENTITY(1,1) PRIMARY KEY,
+        UserId INT NOT NULL,
+        Method NVARCHAR(10) NOT NULL,
+        Purpose NVARCHAR(20) NOT NULL,
+        OTPHash NVARCHAR(255) NULL,
+        TokenHash NVARCHAR(255) NULL,
+        ExpiresAt DATETIME2 NOT NULL,
+        IsUsed BIT NOT NULL DEFAULT 0,
+        CreatedAt DATETIME2 NOT NULL DEFAULT GETUTCDATE(),
+
+        CONSTRAINT FK_EmailVerifications_Users
+            FOREIGN KEY (UserId)
+            REFERENCES dbo.Users(UserId)
+            ON DELETE CASCADE
+    );
+END
+GO
+
+-- =============================================
+-- 6. INDEXES
+-- =============================================
+
+IF NOT EXISTS (
+    SELECT 1 FROM sys.indexes
+    WHERE name = 'IX_EmergencyContacts_UserId'
+      AND object_id = OBJECT_ID('dbo.EmergencyContacts')
+)
+BEGIN
+    CREATE INDEX IX_EmergencyContacts_UserId
+    ON dbo.EmergencyContacts(UserId);
+END
+GO
+
+IF NOT EXISTS (
+    SELECT 1 FROM sys.indexes
+    WHERE name = 'IX_EmailVerifications_UserId'
+      AND object_id = OBJECT_ID('dbo.EmailVerifications')
+)
+BEGIN
+    CREATE INDEX IX_EmailVerifications_UserId
+    ON dbo.EmailVerifications(UserId);
+END
+GO
+
+-- =============================================
+-- 7. DISPLAY CREATED TABLES
+-- =============================================
+
+SELECT TABLE_NAME
+FROM INFORMATION_SCHEMA.TABLES
+WHERE TABLE_TYPE = 'BASE TABLE'
+ORDER BY TABLE_NAME;
+GO

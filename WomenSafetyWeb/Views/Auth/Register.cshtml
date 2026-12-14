@@ -1,0 +1,120 @@
+
+@{
+    ViewData["Title"] = "Create Account";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<section class="auth-container">
+    <div class="auth-card register-card">
+
+        <h1>Create Your SafeHer Account</h1>
+
+        <p class="auth-subtitle">
+            Join our community. Your safety matters.
+        </p>
+
+        <form asp-controller="Auth" asp-action="Register" method="post">
+
+            <h3>Personal Information</h3>
+
+            <div class="form-group">
+                <label>Full Name</label>
+                <input type="text" name="FullName"
+                       placeholder="Enter your full name" required />
+            </div>
+
+            <div class="form-group">
+                <label>Email Address</label>
+                <input type="email" name="Email"
+                       placeholder="Enter your email address" required />
+            </div>
+
+            <div class="form-group">
+                <label>Phone Number</label>
+                <input type="tel" name="PhoneNumber"
+                       placeholder="Enter your phone number" required />
+            </div>
+
+            <div class="form-group">
+                <label>Address</label>
+                <textarea name="Address"
+                          placeholder="Enter your address"
+                          rows="3"></textarea>
+            </div>
+
+            <div class="form-group">
+                <label>Password</label>
+                <input type="password" name="Password"
+                       placeholder="Create a password"
+                       minlength="8" required />
+            </div>
+
+            <div class="form-group">
+                <label>Confirm Password</label>
+                <input type="password" name="ConfirmPassword"
+                       placeholder="Confirm your password"
+                       minlength="8" required />
+            </div>
+
+            <hr />
+
+            <h3>Emergency Contacts</h3>
+
+            <p class="section-description">
+                Add one or two trusted people who can be contacted
+                in case of an emergency.
+            </p>
+
+            <div class="form-group">
+                <label>Contact 1 - Name</label>
+                <input type="text" name="EmergencyContact1Name"
+                       placeholder="Enter contact name" required />
+            </div>
+
+            <div class="form-group">
+                <label>Relationship</label>
+                <input type="text" name="EmergencyContact1Relationship"
+                       placeholder="e.g. Mother, Friend, Sister" />
+            </div>
+
+            <div class="form-group">
+                <label>Contact 1 - Phone Number</label>
+                <input type="tel" name="EmergencyContact1Phone"
+                       placeholder="Enter phone number" required />
+            </div>
+
+            <hr />
+
+            <h3>Second Emergency Contact (Optional)</h3>
+
+            <div class="form-group">
+                <label>Contact 2 - Name</label>
+                <input type="text" name="EmergencyContact2Name"
+                       placeholder="Enter contact name" />
+            </div>
+
+            <div class="form-group">
+                <label>Relationship</label>
+                <input type="text" name="EmergencyContact2Relationship"
+                       placeholder="e.g. Father, Friend, Brother" />
+            </div>
+
+            <div class="form-group">
+                <label>Contact 2 - Phone Number</label>
+                <input type="tel" name="EmergencyContact2Phone"
+                       placeholder="Enter phone number" />
+            </div>
+
+            <button type="submit" class="auth-btn register-btn">
+                Create Account
+            </button>
+
+        </form>
+
+        <p class="auth-footer">
+            Already have an account?
+            <a asp-controller="Auth" asp-action="Login">Login</a>
+        </p>
+
+    </div>
+</section>
