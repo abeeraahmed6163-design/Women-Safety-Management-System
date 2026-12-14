@@ -1,0 +1,278 @@
+
+@{
+    Layout = null;
+    ViewData["Title"] = "Helper Applications";
+}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Helper Applications | SafeHer Admin</title>
+    <link rel="stylesheet" href="/css/admin-dashboard.css">
+
+    <style>
+        .applications-content {
+            padding: 30px;
+        }
+
+        .page-heading {
+            margin-bottom: 25px;
+        }
+
+        .page-heading h1 {
+            font-family: Georgia, serif;
+            color: var(--safeher-ink);
+            font-size: 30px;
+            margin-bottom: 8px;
+        }
+
+        .page-heading p {
+            color: var(--safeher-muted);
+        }
+
+        .applications-card {
+            background: var(--safeher-white);
+            border: 1px solid var(--safeher-border);
+            border-radius: 14px;
+            padding: 24px;
+            overflow-x: auto;
+        }
+
+        .applications-card h2 {
+            font-family: Georgia, serif;
+            color: var(--safeher-ink);
+            margin-bottom: 20px;
+            font-size: 21px;
+        }
+
+        .applications-table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 650px;
+        }
+
+        .applications-table th,
+        .applications-table td {
+            padding: 16px 12px;
+            text-align: left;
+            border-bottom: 1px solid var(--safeher-border);
+            font-size: 14px;
+        }
+
+        .applications-table th {
+            color: var(--safeher-muted);
+            font-weight: 600;
+        }
+
+        .applications-table td {
+            color: var(--safeher-ink);
+        }
+
+        .status {
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            background: var(--safeher-cream);
+            color: var(--safeher-ink);
+        }
+
+        .action-btn {
+            border: none;
+            border-radius: 7px;
+            padding: 8px 12px;
+            cursor: pointer;
+            margin: 3px;
+            font-size: 12px;
+        }
+
+        .approve-btn {
+            background: var(--safeher-green);
+            color: white;
+        }
+
+        .reject-btn {
+            background: #F4E6EC;
+            color: #8B536C;
+        }
+
+        .action-btn:hover {
+            opacity: 0.8;
+        }
+
+        .empty-message {
+            text-align: center;
+            color: var(--safeher-muted);
+            padding: 25px;
+        }
+
+        @@media(max-width: 700px) {
+            .applications-content {
+                padding: 20px 12px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="admin-layout">
+
+        <aside class="admin-sidebar">
+            <a href="/Admin" class="safeher-brand">
+                <span class="safeher-brand-mark">S</span>
+                <span>SafeHer</span>
+            </a>
+
+            <p class="sidebar-heading">ADMIN PANEL</p>
+
+            <nav class="sidebar-nav">
+                <a href="/Admin" class="sidebar-link">
+                    <span class="nav-icon">⌂</span> Dashboard
+                </a>
+                <a href="/Admin/SafetyTips" class="sidebar-link">
+                    <span class="nav-icon">♡</span> Safety Tips
+                </a>
+                <a href="/Admin/Applications" class="sidebar-link active">
+                    <span class="nav-icon">♧</span> Applications
+                </a>
+                <a href="/Admin/Users" class="sidebar-link">
+                    <span class="nav-icon">♙</span> Users
+                </a>
+                <a href="/Admin/Requests" class="sidebar-link">
+                    <span class="nav-icon">▤</span> Safety Requests
+                </a>
+                <a href="/Admin/Reports" class="sidebar-link">
+                    <span class="nav-icon">▥</span> Reports
+                </a>
+            </nav>
+
+            <div class="sidebar-note">
+                <strong>SafeHer Admin</strong>
+                <p>Helping create a safer community.</p>
+            </div>
+
+            <a href="/Home/Index" class="sidebar-logout">Logout</a>
+        </aside>
+
+        <main class="admin-main">
+
+            <header class="admin-topbar">
+                <div>
+                    <span class="topbar-label">ADMINISTRATION</span>
+                    <p class="topbar-subtitle">Manage helper applications</p>
+                </div>
+
+                <div class="admin-profile">
+                    <div class="admin-avatar">A</div>
+                    <span>Administrator</span>
+                </div>
+            </header>
+
+            <section class="applications-content">
+
+                <div class="page-heading">
+                    <p class="eyebrow">COMMUNITY MANAGEMENT</p>
+                    <h1>Helper Applications</h1>
+                    <p>Review and manage people who have applied to become SafeHer helpers.</p>
+                </div>
+
+                <div class="applications-card">
+                    <h2>All Applications</h2>
+
+                    <table class="applications-table">
+                        <thead>
+                            <tr>
+                                <th>Applicant</th>
+                                <th>Email</th>
+                                <th>Phone</th>
+                                <th>Applied Date</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="applicationsList"></tbody>
+                    </table>
+
+                    <p id="emptyMessage" class="empty-message" style="display:none;">
+                        No applications available.
+                    </p>
+                </div>
+
+            </section>
+        </main>
+    </div>
+
+    <script>
+        let applications = [
+            {
+                name: "Ayesha Khan",
+                email: "ayesha@example.com",
+                phone: "03001234567",
+                date: "12 Dec 2026",
+                status: "Pending"
+            },
+            {
+                name: "Sara Ahmed",
+                email: "sara@example.com",
+                phone: "03111234567",
+                date: "11 Dec 2026",
+                status: "Pending"
+            },
+            {
+                name: "Fatima Ali",
+                email: "fatima@example.com",
+                phone: "03221234567",
+                date: "10 Dec 2026",
+                status: "Pending"
+            }
+        ];
+
+        function displayApplications() {
+            const list = document.getElementById("applicationsList");
+            const emptyMessage = document.getElementById("emptyMessage");
+
+            list.innerHTML = "";
+
+            if (applications.length === 0) {
+                emptyMessage.style.display = "block";
+                return;
+            }
+
+            emptyMessage.style.display = "none";
+
+            applications.forEach((app, index) => {
+                list.innerHTML += `
+                    <tr>
+                        <td>${app.name}</td>
+                        <td>${app.email}</td>
+                        <td>${app.phone}</td>
+                        <td>${app.date}</td>
+                        <td><span class="status">${app.status}</span></td>
+                        <td>
+                            ${app.status === "Pending" ? `
+                                <button class="action-btn approve-btn"
+                                    onclick="updateStatus(${index}, 'Approved')">
+                                    Approve
+                                </button>
+                                <button class="action-btn reject-btn"
+                                    onclick="updateStatus(${index}, 'Rejected')">
+                                    Reject
+                                </button>
+                            ` : "Completed"}
+                        </td>
+                    </tr>
+                `;
+            });
+        }
+
+        function updateStatus(index, newStatus) {
+            applications[index].status = newStatus;
+            displayApplications();
+        }
+
+        displayApplications();
+    </script>
+</body>
+</html>

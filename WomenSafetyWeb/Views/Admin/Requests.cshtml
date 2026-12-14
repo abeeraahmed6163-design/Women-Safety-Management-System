@@ -1,0 +1,409 @@
+
+@{
+    Layout = null;
+    ViewData["Title"] = "Safety Requests";
+}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Safety Requests | SafeHer Admin</title>
+
+    <link rel="stylesheet" href="/css/admin-dashboard.css">
+
+    <style>
+        .requests-content {
+            padding: 30px;
+        }
+
+        .page-heading {
+            margin-bottom: 25px;
+        }
+
+        .page-heading h1 {
+            font-family: Georgia, serif;
+            color: var(--safeher-ink);
+            font-size: 30px;
+            margin-bottom: 8px;
+        }
+
+        .page-heading p {
+            color: var(--safeher-muted);
+        }
+
+        .request-summary {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 18px;
+            margin-bottom: 25px;
+        }
+
+        .summary-card {
+            background: var(--safeher-white);
+            border: 1px solid var(--safeher-border);
+            border-radius: 12px;
+            padding: 22px;
+        }
+
+        .summary-card p {
+            color: var(--safeher-muted);
+            font-size: 14px;
+            margin-bottom: 10px;
+        }
+
+        .summary-card h2 {
+            color: var(--safeher-ink);
+            font-family: Georgia, serif;
+            font-size: 27px;
+        }
+
+        .requests-card {
+            background: var(--safeher-white);
+            border: 1px solid var(--safeher-border);
+            border-radius: 14px;
+            padding: 24px;
+            overflow-x: auto;
+        }
+
+        .requests-card h2 {
+            font-family: Georgia, serif;
+            color: var(--safeher-ink);
+            font-size: 21px;
+            margin-bottom: 20px;
+        }
+
+        .requests-table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 850px;
+        }
+
+        .requests-table th,
+        .requests-table td {
+            padding: 15px 12px;
+            text-align: left;
+            border-bottom: 1px solid var(--safeher-border);
+            font-size: 13px;
+        }
+
+        .requests-table th {
+            color: var(--safeher-muted);
+            font-weight: 600;
+        }
+
+        .requests-table td {
+            color: var(--safeher-ink);
+        }
+
+        .status {
+            display: inline-block;
+            padding: 6px 11px;
+            border-radius: 20px;
+            font-size: 11px;
+            white-space: nowrap;
+        }
+
+        .pending {
+            background: #FFF2D9;
+            color: #98712D;
+        }
+
+        .in-progress {
+            background: #E8EAF5;
+            color: #555F91;
+        }
+
+        .resolved {
+            background: #E5F0E9;
+            color: #47745A;
+        }
+
+        .action-select {
+            padding: 8px;
+            border: 1px solid var(--safeher-border);
+            border-radius: 7px;
+            background: var(--safeher-white);
+            color: var(--safeher-ink);
+            cursor: pointer;
+            font-size: 12px;
+        }
+
+        .empty-message {
+            text-align: center;
+            color: var(--safeher-muted);
+            padding: 25px;
+        }
+
+        @@media(max-width: 850px) {
+            .request-summary {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @@media(max-width: 700px) {
+            .requests-content {
+                padding: 20px 12px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="admin-layout">
+
+        <aside class="admin-sidebar">
+
+            <a href="/Admin" class="safeher-brand">
+                <span class="safeher-brand-mark">S</span>
+                <span>SafeHer</span>
+            </a>
+
+            <p class="sidebar-heading">ADMIN PANEL</p>
+
+            <nav class="sidebar-nav">
+
+                <a href="/Admin" class="sidebar-link">
+                    <span class="nav-icon">⌂</span> Dashboard
+                </a>
+
+                <a href="/Admin/SafetyTips" class="sidebar-link">
+                    <span class="nav-icon">♡</span> Safety Tips
+                </a>
+
+                <a href="/Admin/Applications" class="sidebar-link">
+                    <span class="nav-icon">♧</span> Applications
+                </a>
+
+                <a href="/Admin/Users" class="sidebar-link">
+                    <span class="nav-icon">♙</span> Users
+                </a>
+
+                <a href="/Admin/Requests" class="sidebar-link active">
+                    <span class="nav-icon">▤</span> Safety Requests
+                </a>
+
+                <a href="/Admin/Reports" class="sidebar-link">
+                    <span class="nav-icon">▥</span> Reports
+                </a>
+
+            </nav>
+
+            <div class="sidebar-note">
+                <strong>SafeHer Admin</strong>
+                <p>Helping create a safer community.</p>
+            </div>
+
+            <a href="/Home/Index" class="sidebar-logout">Logout</a>
+
+        </aside>
+
+        <main class="admin-main">
+
+            <header class="admin-topbar">
+
+                <div>
+                    <span class="topbar-label">ADMINISTRATION</span>
+                    <p class="topbar-subtitle">Monitor incoming safety requests</p>
+                </div>
+
+                <div class="admin-profile">
+                    <div class="admin-avatar">A</div>
+                    <span>Administrator</span>
+                </div>
+
+            </header>
+
+            <section class="requests-content">
+
+                <div class="page-heading">
+                    <p class="eyebrow">SAFETY MONITORING</p>
+                    <h1>Safety Requests</h1>
+                    <p>Monitor incoming requests and keep track of their progress.</p>
+                </div>
+
+                <div class="request-summary">
+
+                    <div class="summary-card">
+                        <p>Total Requests</p>
+                        <h2 id="totalRequests">0</h2>
+                    </div>
+
+                    <div class="summary-card">
+                        <p>Pending Requests</p>
+                        <h2 id="pendingRequests">0</h2>
+                    </div>
+
+                    <div class="summary-card">
+                        <p>Resolved Requests</p>
+                        <h2 id="resolvedRequests">0</h2>
+                    </div>
+
+                </div>
+
+                <div class="requests-card">
+
+                    <h2>All Safety Requests</h2>
+
+                    <table class="requests-table">
+
+                        <thead>
+                            <tr>
+                                <th>Requester</th>
+                                <th>Contact</th>
+                                <th>Location</th>
+                                <th>Description</th>
+                                <th>Date</th>
+                                <th>Status</th>
+                                <th>Update Status</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="requestsList"></tbody>
+
+                    </table>
+
+                    <p id="emptyMessage" class="empty-message"
+                       style="display:none;">
+                        No safety requests available.
+                    </p>
+
+                </div>
+
+            </section>
+
+        </main>
+
+    </div>
+
+    <script>
+
+        let requests = [
+            {
+                name: "Ayesha Khan",
+                phone: "03001234567",
+                location: "Johar Town, Lahore",
+                description: "Requesting assistance while travelling.",
+                date: "12 Dec 2026",
+                status: "Pending"
+            },
+            {
+                name: "Sara Ahmed",
+                phone: "03111234567",
+                location: "Gulberg, Lahore",
+                description: "Reporting an unsafe situation near her workplace.",
+                date: "11 Dec 2026",
+                status: "In Progress"
+            },
+            {
+                name: "Zainab Noor",
+                phone: "03331234567",
+                location: "Model Town, Lahore",
+                description: "Request for follow-up assistance.",
+                date: "10 Dec 2026",
+                status: "Resolved"
+            },
+            {
+                name: "Fatima Ali",
+                phone: "03221234567",
+                location: "DHA, Lahore",
+                description: "Reporting a safety concern in her area.",
+                date: "09 Dec 2026",
+                status: "Pending"
+            }
+        ];
+
+        function displayRequests() {
+
+            const list = document.getElementById("requestsList");
+            const emptyMessage = document.getElementById("emptyMessage");
+
+            list.innerHTML = "";
+
+            let pendingCount = 0;
+            let resolvedCount = 0;
+
+            requests.forEach((request, index) => {
+
+                if (request.status === "Pending") {
+                    pendingCount++;
+                }
+
+                if (request.status === "Resolved") {
+                    resolvedCount++;
+                }
+
+                let statusClass = "";
+
+                if (request.status === "Pending") {
+                    statusClass = "pending";
+                }
+                else if (request.status === "In Progress") {
+                    statusClass = "in-progress";
+                }
+                else {
+                    statusClass = "resolved";
+                }
+
+                list.innerHTML += `
+                    <tr>
+                        <td>${request.name}</td>
+                        <td>${request.phone}</td>
+                        <td>${request.location}</td>
+                        <td>${request.description}</td>
+                        <td>${request.date}</td>
+
+                        <td>
+                            <span class="status ${statusClass}">
+                                ${request.status}
+                            </span>
+                        </td>
+
+                        <td>
+                            <select class="action-select"
+                                onchange="updateStatus(${index}, this.value)">
+
+                                <option value="Pending"
+                                    ${request.status === "Pending" ? "selected" : ""}>
+                                    Pending
+                                </option>
+
+                                <option value="In Progress"
+                                    ${request.status === "In Progress" ? "selected" : ""}>
+                                    In Progress
+                                </option>
+
+                                <option value="Resolved"
+                                    ${request.status === "Resolved" ? "selected" : ""}>
+                                    Resolved
+                                </option>
+
+                            </select>
+                        </td>
+                    </tr>
+                `;
+            });
+
+            document.getElementById("totalRequests").textContent = requests.length;
+            document.getElementById("pendingRequests").textContent = pendingCount;
+            document.getElementById("resolvedRequests").textContent = resolvedCount;
+
+            emptyMessage.style.display =
+                requests.length === 0 ? "block" : "none";
+        }
+
+        function updateStatus(index, newStatus) {
+
+            requests[index].status = newStatus;
+
+            displayRequests();
+        }
+
+        displayRequests();
+
+    </script>
+
+</body>
+</html>
