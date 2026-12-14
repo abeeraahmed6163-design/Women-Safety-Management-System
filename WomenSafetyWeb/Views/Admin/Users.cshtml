@@ -1,0 +1,352 @@
+
+@{
+    Layout = null;
+    ViewData["Title"] = "User Management";
+}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>User Management | SafeHer Admin</title>
+    <link rel="stylesheet" href="/css/admin-dashboard.css">
+
+    <style>
+        .users-content {
+            padding: 30px;
+        }
+
+        .page-heading {
+            margin-bottom: 25px;
+        }
+
+        .page-heading h1 {
+            font-family: Georgia, serif;
+            color: var(--safeher-ink);
+            font-size: 30px;
+            margin-bottom: 8px;
+        }
+
+        .page-heading p {
+            color: var(--safeher-muted);
+        }
+
+        .users-summary {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 18px;
+            margin-bottom: 25px;
+        }
+
+        .summary-card {
+            background: var(--safeher-white);
+            border: 1px solid var(--safeher-border);
+            border-radius: 12px;
+            padding: 22px;
+        }
+
+        .summary-card p {
+            color: var(--safeher-muted);
+            font-size: 14px;
+            margin-bottom: 10px;
+        }
+
+        .summary-card h2 {
+            color: var(--safeher-ink);
+            font-family: Georgia, serif;
+            font-size: 27px;
+        }
+
+        .users-card {
+            background: var(--safeher-white);
+            border: 1px solid var(--safeher-border);
+            border-radius: 14px;
+            padding: 24px;
+            overflow-x: auto;
+        }
+
+        .users-card h2 {
+            font-family: Georgia, serif;
+            color: var(--safeher-ink);
+            font-size: 21px;
+            margin-bottom: 20px;
+        }
+
+        .users-table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 650px;
+        }
+
+        .users-table th,
+        .users-table td {
+            padding: 16px 12px;
+            text-align: left;
+            border-bottom: 1px solid var(--safeher-border);
+            font-size: 14px;
+        }
+
+        .users-table th {
+            color: var(--safeher-muted);
+            font-weight: 600;
+        }
+
+        .users-table td {
+            color: var(--safeher-ink);
+        }
+
+        .user-status {
+            display: inline-block;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+        }
+
+        .active-status {
+            background: #E5F0E9;
+            color: #47745A;
+        }
+
+        .blocked-status {
+            background: #F8E5E8;
+            color: #A34F60;
+        }
+
+        .action-btn {
+            border: none;
+            border-radius: 7px;
+            padding: 8px 13px;
+            cursor: pointer;
+            font-size: 12px;
+        }
+
+        .block-btn {
+            background: #F4E6EC;
+            color: #8B536C;
+        }
+
+        .unblock-btn {
+            background: var(--safeher-green);
+            color: white;
+        }
+
+        .action-btn:hover {
+            opacity: 0.8;
+        }
+
+        .empty-message {
+            text-align: center;
+            color: var(--safeher-muted);
+            padding: 25px;
+        }
+
+        @@media(max-width: 850px) {
+            .users-summary {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @@media(max-width: 700px) {
+            .users-content {
+                padding: 20px 12px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="admin-layout">
+
+        <aside class="admin-sidebar">
+            <a href="/Admin" class="safeher-brand">
+                <span class="safeher-brand-mark">S</span>
+                <span>SafeHer</span>
+            </a>
+
+            <p class="sidebar-heading">ADMIN PANEL</p>
+
+            <nav class="sidebar-nav">
+                <a href="/Admin" class="sidebar-link">
+                    <span class="nav-icon">⌂</span> Dashboard
+                </a>
+
+                <a href="/Admin/SafetyTips" class="sidebar-link">
+                    <span class="nav-icon">♡</span> Safety Tips
+                </a>
+
+                <a href="/Admin/Applications" class="sidebar-link">
+                    <span class="nav-icon">♧</span> Applications
+                </a>
+
+                <a href="/Admin/Users" class="sidebar-link active">
+                    <span class="nav-icon">♙</span> Users
+                </a>
+
+                <a href="/Admin/Requests" class="sidebar-link">
+                    <span class="nav-icon">▤</span> Safety Requests
+                </a>
+
+                <a href="/Admin/Reports" class="sidebar-link">
+                    <span class="nav-icon">▥</span> Reports
+                </a>
+            </nav>
+
+            <div class="sidebar-note">
+                <strong>SafeHer Admin</strong>
+                <p>Helping create a safer community.</p>
+            </div>
+
+            <a href="/Home/Index" class="sidebar-logout">Logout</a>
+        </aside>
+
+        <main class="admin-main">
+
+            <header class="admin-topbar">
+                <div>
+                    <span class="topbar-label">ADMINISTRATION</span>
+                    <p class="topbar-subtitle">Manage registered users</p>
+                </div>
+
+                <div class="admin-profile">
+                    <div class="admin-avatar">A</div>
+                    <span>Administrator</span>
+                </div>
+            </header>
+
+            <section class="users-content">
+
+                <div class="page-heading">
+                    <p class="eyebrow">COMMUNITY MANAGEMENT</p>
+                    <h1>User Management</h1>
+                    <p>View registered users and manage their account access.</p>
+                </div>
+
+                <div class="users-summary">
+                    <div class="summary-card">
+                        <p>Total Users</p>
+                        <h2 id="totalUsers">0</h2>
+                    </div>
+
+                    <div class="summary-card">
+                        <p>Active Users</p>
+                        <h2 id="activeUsers">0</h2>
+                    </div>
+
+                    <div class="summary-card">
+                        <p>Blocked Users</p>
+                        <h2 id="blockedUsers">0</h2>
+                    </div>
+                </div>
+
+                <div class="users-card">
+                    <h2>Registered Users</h2>
+
+                    <table class="users-table">
+                        <thead>
+                            <tr>
+                                <th>Name</th>
+                                <th>Email</th>
+                                <th>Phone</th>
+                                <th>Status</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="usersList"></tbody>
+                    </table>
+
+                    <p id="emptyMessage" class="empty-message"
+                       style="display:none;">
+                        No users available.
+                    </p>
+                </div>
+
+            </section>
+        </main>
+    </div>
+
+    <script>
+        let users = [
+            {
+                name: "Ayesha Khan",
+                email: "ayesha@example.com",
+                phone: "03001234567",
+                blocked: false
+            },
+            {
+                name: "Sara Ahmed",
+                email: "sara@example.com",
+                phone: "03111234567",
+                blocked: false
+            },
+            {
+                name: "Fatima Ali",
+                email: "fatima@example.com",
+                phone: "03221234567",
+                blocked: true
+            },
+            {
+                name: "Zainab Noor",
+                email: "zainab@example.com",
+                phone: "03331234567",
+                blocked: false
+            }
+        ];
+
+        function displayUsers() {
+            const list = document.getElementById("usersList");
+            const emptyMessage = document.getElementById("emptyMessage");
+
+            list.innerHTML = "";
+
+            let activeCount = 0;
+            let blockedCount = 0;
+
+            users.forEach((user, index) => {
+                if (user.blocked) {
+                    blockedCount++;
+                } else {
+                    activeCount++;
+                }
+
+                const status = user.blocked ? "Blocked" : "Active";
+
+                list.innerHTML += `
+                    <tr>
+                        <td>${user.name}</td>
+                        <td>${user.email}</td>
+                        <td>${user.phone}</td>
+                        <td>
+                            <span class="user-status ${user.blocked ? 'blocked-status' : 'active-status'}">
+                                ${status}
+                            </span>
+                        </td>
+                        <td>
+                            <button
+                                class="action-btn ${user.blocked ? 'unblock-btn' : 'block-btn'}"
+                                onclick="toggleBlock(${index})">
+                                ${user.blocked ? 'Unblock' : 'Block'}
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            });
+
+            document.getElementById("totalUsers").textContent = users.length;
+            document.getElementById("activeUsers").textContent = activeCount;
+            document.getElementById("blockedUsers").textContent = blockedCount;
+
+            emptyMessage.style.display =
+                users.length === 0 ? "block" : "none";
+        }
+
+        function toggleBlock(index) {
+            users[index].blocked = !users[index].blocked;
+            displayUsers();
+        }
+
+        displayUsers();
+    </script>
+</body>
+</html>

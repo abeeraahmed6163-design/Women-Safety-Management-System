@@ -1,0 +1,614 @@
+
+@{
+    ViewData["Title"] = "Manage Safety Tips";
+    Layout = null;
+}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Safety Tips | SafeHer</title>
+
+    <link rel="stylesheet" href="~/css/admin-dashboard.css" />
+
+    <style>
+        /* SAFETY TIPS PAGE */
+
+        .tips-content {
+            padding: 2.5rem 0;
+        }
+
+        .tips-heading {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 20px;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+        }
+
+        .tips-heading h1 {
+            font-family: Georgia, "Times New Roman", serif;
+            color: var(--safeher-ink);
+            font-size: 2.4rem;
+            font-weight: 400;
+            margin-bottom: 0.5rem;
+        }
+
+        .tips-heading p {
+            color: var(--safeher-muted);
+            font-size: 0.9rem;
+        }
+
+        .add-tip-btn, .save-btn {
+            background: var(--safeher-mauve);
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 9px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            font-family: inherit;
+            transition: 0.2s;
+        }
+
+        .add-tip-btn:hover, .save-btn:hover {
+            background: var(--safeher-ink);
+        }
+
+        .tips-panel {
+            background: var(--safeher-white);
+            border: 1px solid var(--safeher-border);
+            border-radius: 17px;
+            padding: 1.5rem;
+            overflow-x: auto;
+        }
+
+        .tips-panel h2 {
+            font-family: Georgia, "Times New Roman", serif;
+            color: var(--safeher-ink);
+            font-size: 1.55rem;
+            font-weight: 400;
+            margin-bottom: 1.3rem;
+        }
+
+        .tips-table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 650px;
+        }
+
+        .tips-table th {
+            text-align: left;
+            padding: 14px;
+            background: var(--safeher-cream);
+            color: var(--safeher-ink);
+            font-size: 0.75rem;
+            font-weight: 650;
+        }
+
+        .tips-table td {
+            padding: 16px 14px;
+            border-bottom: 1px solid var(--safeher-border);
+            color: var(--safeher-muted);
+            font-size: 0.82rem;
+            line-height: 1.5;
+        }
+
+        .tips-table tr:last-child td {
+            border-bottom: none;
+        }
+
+        .category-tag {
+            display: inline-block;
+            background: var(--safeher-cream);
+            color: var(--safeher-ink);
+            padding: 6px 11px;
+            border-radius: 20px;
+            font-size: 0.7rem;
+            white-space: nowrap;
+        }
+
+        .edit-btn, .delete-btn {
+            border: none;
+            padding: 7px 12px;
+            border-radius: 7px;
+            cursor: pointer;
+            margin: 2px;
+            font-size: 0.75rem;
+        }
+
+        .edit-btn {
+            background: var(--safeher-rose);
+            color: var(--safeher-ink);
+        }
+
+        .delete-btn {
+            background: #F5E1DF;
+            color: #9B5555;
+        }
+
+        .edit-btn:hover {
+            background: var(--safeher-mauve);
+            color: white;
+        }
+
+        .delete-btn:hover {
+            background: #D9A7A7;
+            color: white;
+        }
+
+        /* ADD / EDIT FORM */
+
+        .tip-form {
+            display: none;
+            background: var(--safeher-white);
+            border: 1px solid var(--safeher-border);
+            border-radius: 17px;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .tip-form h2 {
+            font-family: Georgia, "Times New Roman", serif;
+            color: var(--safeher-ink);
+            font-size: 1.5rem;
+            font-weight: 400;
+            margin-bottom: 1.4rem;
+        }
+
+        .form-group {
+            margin-bottom: 1.1rem;
+        }
+
+        .form-group label {
+            display: block;
+            color: var(--safeher-ink);
+            margin-bottom: 7px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid var(--safeher-border);
+            border-radius: 8px;
+            background: #FFFCFA;
+            color: var(--safeher-ink);
+            font-family: inherit;
+            font-size: 0.85rem;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: var(--safeher-mauve);
+        }
+
+        .form-group textarea {
+            min-height: 100px;
+            resize: vertical;
+        }
+
+        .cancel-btn {
+            background: var(--safeher-sand);
+            color: var(--safeher-ink);
+            border: none;
+            padding: 12px 20px;
+            border-radius: 9px;
+            cursor: pointer;
+            margin-left: 8px;
+            font-family: inherit;
+        }
+
+        .cancel-btn:hover {
+            background: var(--safeher-rose);
+        }
+
+        .empty-message {
+            text-align: center;
+            padding: 2rem;
+            color: var(--safeher-muted);
+        }
+
+        .admin-footer {
+            margin-top: 2rem;
+        }
+
+        @@media (max-width: 650px) {
+            .tips-content {
+                padding: 1.5rem 0;
+            }
+
+            .tips-heading h1 {
+                font-size: 2rem;
+            }
+
+            .tips-panel, .tip-form {
+                padding: 1rem;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="admin-layout">
+
+        <!-- SIDEBAR -->
+        <aside class="admin-sidebar">
+
+            <a href="/Admin" class="safeher-brand">
+                <span class="safeher-brand-mark">S</span>
+                <span>SafeHer</span>
+            </a>
+
+            <p class="sidebar-heading">MAIN MENU</p>
+
+            <nav class="sidebar-nav">
+                <a href="/Admin" class="sidebar-link">
+                    <span class="nav-icon">⌂</span>
+                    Dashboard
+                </a>
+
+                <a href="/Admin/SafetyTips" class="sidebar-link active">
+                    <span class="nav-icon">♡</span>
+                    Safety Tips
+                </a>
+
+                <a href="/Admin/Applications" class="sidebar-link">
+                    <span class="nav-icon">♧</span>
+                    Applications
+                </a>
+
+                <a href="/Admin/Users" class="sidebar-link">
+                    <span class="nav-icon">♙</span>
+                    Users
+                </a>
+
+                <a href="/Admin/Requests" class="sidebar-link">
+                    <span class="nav-icon">✧</span>
+                    Safety Requests
+                </a>
+
+                <a href="/Admin/Reports" class="sidebar-link">
+                    <span class="nav-icon">▤</span>
+                    Reports
+                </a>
+            </nav>
+
+            <div class="sidebar-note">
+                <span class="note-flower">✿</span>
+                <h3>A safer world begins with awareness.</h3>
+                <p>Share helpful information and encourage safer choices.</p>
+            </div>
+
+            <a href="/" class="sidebar-logout">
+                <span>←</span> Back to Website
+            </a>
+
+        </aside>
+
+        <!-- MAIN CONTENT -->
+        <main class="admin-main">
+
+            <!-- TOP HEADER -->
+            <header class="admin-topbar">
+
+                <div>
+                    <p class="topbar-label">ADMINISTRATION</p>
+                    <p class="topbar-subtitle">Safety Tips Management</p>
+                </div>
+
+                <div class="admin-profile">
+                    <div class="admin-avatar">A</div>
+                    <div>
+                        <strong>Administrator</strong>
+                        <span>SafeHer Admin</span>
+                    </div>
+                </div>
+
+            </header>
+
+            <!-- SAFETY TIPS CONTENT -->
+            <section class="tips-content">
+
+                <div class="tips-heading">
+                    <div>
+                        <p class="eyebrow">SAFETY INFORMATION</p>
+                        <h1>Safety Tips</h1>
+                        <p>Create and manage useful safety information for users.</p>
+                    </div>
+
+                    <button class="add-tip-btn" onclick="openForm()">
+                        + Add New Tip
+                    </button>
+                </div>
+
+                <!-- ADD / EDIT FORM -->
+                <div class="tip-form" id="tipForm">
+
+                    <h2 id="formHeading">Add a Safety Tip</h2>
+
+                    <form id="safetyForm">
+
+                        <input type="hidden" id="editIndex">
+
+                        <div class="form-group">
+                            <label for="tipTitle">Tip Title</label>
+                            <input type="text" id="tipTitle"
+                                   placeholder="Enter tip title" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="tipCategory">Category</label>
+
+                            <select id="tipCategory" required>
+                                <option value="">Select category</option>
+                                <option>Personal Safety</option>
+                                <option>Online Safety</option>
+                                <option>Travel Safety</option>
+                                <option>Emergency Preparedness</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="tipDescription">Description</label>
+                            <textarea id="tipDescription"
+                                      placeholder="Write the safety tip..."
+                                      required></textarea>
+                        </div>
+
+                        <button type="submit" class="save-btn">
+                            Save Tip
+                        </button>
+
+                        <button type="button" class="cancel-btn"
+                                onclick="closeForm()">
+                            Cancel
+                        </button>
+
+                    </form>
+
+                </div>
+
+                <!-- TIPS TABLE -->
+                <div class="tips-panel">
+
+                    <div class="panel-heading">
+                        <div>
+                            <p class="section-kicker">CONTENT LIBRARY</p>
+                            <h2>All Safety Tips</h2>
+                        </div>
+                    </div>
+
+                    <table class="tips-table">
+
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>Title</th>
+                                <th>Category</th>
+                                <th>Description</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="tipsTableBody">
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            </section>
+
+            <footer class="admin-footer">
+                <p>© 2026 SafeHer. All rights reserved.</p>
+                <p>Designed for <span>safer communities ♡</span></p>
+            </footer>
+
+        </main>
+
+    </div>
+
+    <!-- JAVASCRIPT -->
+    <script>
+
+        let tips = [
+            {
+                title: "Stay Aware of Your Surroundings",
+                category: "Personal Safety",
+                description: "Remain alert when walking in unfamiliar places."
+            },
+            {
+                title: "Protect Your Personal Information",
+                category: "Online Safety",
+                description: "Never share passwords or sensitive information online."
+            },
+            {
+                title: "Share Your Travel Plans",
+                category: "Travel Safety",
+                description: "Inform someone you trust about your journey."
+            }
+        ];
+
+        // DISPLAY TIPS
+        function renderTips() {
+
+            const table = document.getElementById("tipsTableBody");
+
+            table.innerHTML = "";
+
+            if (tips.length === 0) {
+                table.innerHTML = `
+                    <tr>
+                        <td colspan="5" class="empty-message">
+                            No safety tips available. Add your first tip!
+                        </td>
+                    </tr>`;
+                return;
+            }
+
+            tips.forEach((tip, index) => {
+
+                table.innerHTML += `
+                    <tr>
+                        <td>${index + 1}</td>
+
+                        <td>${escapeHTML(tip.title)}</td>
+
+                        <td>
+                            <span class="category-tag">
+                                ${escapeHTML(tip.category)}
+                            </span>
+                        </td>
+
+                        <td>${escapeHTML(tip.description)}</td>
+
+                        <td>
+                            <button class="edit-btn"
+                                    onclick="editTip(${index})">
+                                Edit
+                            </button>
+
+                            <button class="delete-btn"
+                                    onclick="deleteTip(${index})">
+                                Delete
+                            </button>
+                        </td>
+                    </tr>
+                `;
+
+            });
+
+        }
+
+        // SAFELY DISPLAY TEXT
+        function escapeHTML(value) {
+
+            return String(value).replace(/[&<>"']/g, char => ({
+                "&": "&amp;",
+                "<": "&lt;",
+                ">": "&gt;",
+                '"': "&quot;",
+                "'": "&#39;"
+            })[char]);
+
+        }
+
+        // OPEN FORM
+        function openForm() {
+
+            document.getElementById("tipForm").style.display = "block";
+
+            document.getElementById("formHeading").textContent =
+                "Add a Safety Tip";
+
+            document.getElementById("safetyForm").reset();
+
+            document.getElementById("editIndex").value = "";
+
+        }
+
+        // CLOSE FORM
+        function closeForm() {
+
+            document.getElementById("tipForm").style.display = "none";
+
+        }
+
+        // ADD OR UPDATE TIP
+        document.getElementById("safetyForm").addEventListener(
+            "submit",
+            function(event) {
+
+                event.preventDefault();
+
+                const title =
+                    document.getElementById("tipTitle").value.trim();
+
+                const category =
+                    document.getElementById("tipCategory").value;
+
+                const description =
+                    document.getElementById("tipDescription").value.trim();
+
+                const editIndex =
+                    document.getElementById("editIndex").value;
+
+                if (!title || !category || !description) {
+                    return;
+                }
+
+                const newTip = {
+                    title,
+                    category,
+                    description
+                };
+
+                if (editIndex === "") {
+
+                    tips.push(newTip);
+
+                } else {
+
+                    tips[Number(editIndex)] = newTip;
+
+                }
+
+                renderTips();
+                closeForm();
+
+            }
+        );
+
+        // EDIT TIP
+        function editTip(index) {
+
+            const tip = tips[index];
+
+            document.getElementById("tipTitle").value = tip.title;
+
+            document.getElementById("tipCategory").value = tip.category;
+
+            document.getElementById("tipDescription").value =
+                tip.description;
+
+            document.getElementById("editIndex").value = index;
+
+            document.getElementById("formHeading").textContent =
+                "Edit Safety Tip";
+
+            document.getElementById("tipForm").style.display = "block";
+
+        }
+
+        // DELETE TIP
+        function deleteTip(index) {
+
+            if (confirm("Are you sure you want to delete this safety tip?")) {
+
+                tips.splice(index, 1);
+
+                renderTips();
+
+            }
+
+        }
+
+        // INITIAL DISPLAY
+        renderTips();
+
+    </script>
+
+</body>
+</html>
+
