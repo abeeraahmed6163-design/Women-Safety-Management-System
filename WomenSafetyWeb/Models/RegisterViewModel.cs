@@ -47,10 +47,7 @@ namespace WomenSafetyWeb.Models
 
         public string? EmergencyContact2Phone { get; set; }
 
-        [Required]
-[RegularExpression("^(OTP|Link)$",
-    ErrorMessage = "Please select a valid verification method.")]
-public string VerificationMethod { get; set; } = "OTP";
+       
     }
     
 }
