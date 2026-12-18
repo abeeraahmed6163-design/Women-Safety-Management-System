@@ -1,0 +1,42 @@
+
+
+@{
+    ViewData["Title"] = "Login Verification";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<section class="auth-container">
+    <div class="auth-card">
+        <h1>Verify Your Login</h1>
+        <p class="auth-subtitle">
+            Enter the OTP sent to your registered email.
+        </p>
+
+        @if (ViewBag.ErrorMessage != null)
+        {
+            <p class="text-danger">@ViewBag.ErrorMessage</p>
+        }
+
+        <form asp-controller="Auth" asp-action="VerifyLogin" method="post">
+            @Html.AntiForgeryToken()
+
+            <input type="hidden"
+                   name="verificationId"
+                   value="@ViewBag.VerificationId" />
+
+            <div class="form-group">
+                <label>6-Digit OTP</label>
+                <input type="text"
+                       name="otp"
+                       maxlength="6"
+                       inputmode="numeric"
+                       pattern="[0-9]{6}"
+                       required />
+            </div>
+
+            <button type="submit" class="auth-btn">
+                Verify and Login
+            </button>
+        </form>
+    </div>
+</section>

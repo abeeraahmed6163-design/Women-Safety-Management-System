@@ -14,12 +14,30 @@
             Your safety matters to us.
         </p>
 
-        <form asp-controller="Auth" asp-action="Login" method="post">
+        @if (TempData["SuccessMessage"] != null)
+        {
+            <p class="text-success">
+                @TempData["SuccessMessage"]
+            </p>
+        }
+
+        @if (ViewBag.ErrorMessage != null)
+        {
+            <p class="text-danger">
+                @ViewBag.ErrorMessage
+            </p>
+        }
+
+        <form asp-controller="Auth"
+              asp-action="Login"
+              method="post">
+
+            @Html.AntiForgeryToken()
 
             <div class="form-group">
                 <label>Email Address</label>
                 <input type="email"
-                       name="Email"
+                       name="email"
                        placeholder="Enter your email address"
                        required />
             </div>
@@ -27,12 +45,36 @@
             <div class="form-group">
                 <label>Password</label>
                 <input type="password"
-                       name="Password"
+                       name="password"
                        placeholder="Enter your password"
                        required />
             </div>
 
-            <button type="submit" class="auth-btn login-btn">
+            <div class="form-group">
+                <label>Choose Login Verification Method</label>
+
+                <div class="verification-options">
+
+                    <label>
+                        <input type="radio"
+                               name="verificationMethod"
+                               value="OTP"
+                               checked />
+                        Verify using OTP
+                    </label>
+
+                    <label>
+                        <input type="radio"
+                               name="verificationMethod"
+                               value="Link" />
+                        Verify using Email Link
+                    </label>
+
+                </div>
+            </div>
+
+            <button type="submit"
+                    class="auth-btn login-btn">
                 Login
             </button>
 
@@ -47,3 +89,4 @@
 
     </div>
 </section>
+

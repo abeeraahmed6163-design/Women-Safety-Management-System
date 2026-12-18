@@ -1,0 +1,28 @@
+
+@{
+    ViewData["Title"] = "Confirm Login";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<section class="auth-container">
+    <div class="auth-card">
+        <h1>Confirm Your Login</h1>
+        <p class="auth-subtitle">
+            Click below to complete your SafeHer login.
+        </p>
+
+        <form asp-controller="Auth"
+              asp-action="VerifyLoginLink"
+              method="post">
+
+            @Html.AntiForgeryToken()
+
+            <input type="hidden" name="userId" value="@ViewBag.UserId" />
+            <input type="hidden" name="token" value="@ViewBag.Token" />
+
+            <button type="submit" class="auth-btn">
+                Confirm and Login
+            </button>
+        </form>
+    </div>
+</section>
