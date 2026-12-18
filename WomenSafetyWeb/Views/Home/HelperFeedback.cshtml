@@ -1,3 +1,5 @@
+@model WomenSafetyWeb.Models.HelperFeedbackViewModel
+
 @{
     ViewData["Title"] = "Community feedback";
 }
@@ -19,8 +21,18 @@
     <section class="feedback-overview">
         <div class="feedback-score">
             <span class="eyebrow">YOUR COMMUNITY RATING</span>
-            <div class="score-line"><strong>4.9</strong><span class="score-stars" aria-label="4.9 out of 5 stars">★★★★★</span></div>
-            <p>Based on 12 thoughtful reviews</p>
+            <div class="score-line">
+                <strong>@(Model.RatingCount == 0 ? "—" : Model.AverageRating.ToString("0.0"))</strong>
+                @if (Model.RatingCount > 0)
+                {
+                    <span class="score-stars" aria-label="@Model.AverageRating.ToString("0.0") out of 5 stars">★★★★★</span>
+                }
+            </div>
+            <p>
+                @(Model.RatingCount == 0
+                    ? "No ratings yet"
+                    : $"Based on {Model.RatingCount} rating{(Model.RatingCount == 1 ? "" : "s")}")
+            </p>
         </div>
         <div class="feedback-thanks">
             <span aria-hidden="true">✿</span>
@@ -31,24 +43,37 @@
     <section class="review-section">
         <div class="section-heading">
             <div><p class="eyebrow">NOTES FROM YOUR CIRCLE</p><h2>What seekers are saying</h2></div>
-            <span class="review-count">Recent first</span>
+            <span class="review-count">@Model.Feedback.Count recent reviews</span>
         </div>
         <div class="review-grid">
-            <article class="review-card">
-                <div class="review-top"><div class="avatar avatar-rose" aria-hidden="true">A</div><div><h3>Amara J.</h3><span>Walking companion · Nov 18</span></div><span class="review-stars" aria-label="5 out of 5 stars">★★★★★</span></div>
-                <blockquote>“Maya made sure I felt comfortable the whole way. I really appreciated having someone kind beside me.”</blockquote>
-                <span class="review-tag">Walking companion</span>
-            </article>
-            <article class="review-card">
-                <div class="review-top"><div class="avatar avatar-lilac" aria-hidden="true">N</div><div><h3>Nina R.</h3><span>Errand support · Nov 02</span></div><span class="review-stars" aria-label="5 out of 5 stars">★★★★★</span></div>
-                <blockquote>“She was so patient and easy to talk to. I felt much less nervous getting to my appointment.”</blockquote>
-                <span class="review-tag">Errand support</span>
-            </article>
-            <article class="review-card">
-                <div class="review-top"><div class="avatar avatar-sand" aria-hidden="true">L</div><div><h3>Leah M.</h3><span>Check-in call · Oct 21</span></div><span class="review-stars" aria-label="5 out of 5 stars">★★★★★</span></div>
-                <blockquote>“A reassuring voice at just the right time. Thank you for making sure I got home safely.”</blockquote>
-                <span class="review-tag">Check-in call</span>
-            </article>
+            @if (Model.Feedback.Count == 0)
+            {
+                <article class="review-card">
+                    <h3>No reviews yet</h3>
+                    <p>Feedback from completed requests will appear here.</p>
+                </article>
+            }
+            @foreach (var review in Model.Feedback)
+            {
+                var seekerInitial = string.IsNullOrWhiteSpace(review.SeekerName)
+                    ? "S"
+                    : review.SeekerName[..1].ToUpperInvariant();
+                <article class="review-card">
+                    <div class="review-top">
+                        <div class="avatar avatar-rose" aria-hidden="true">@seekerInitial</div>
+                        <div>
+                            <h3>@review.SeekerName</h3>
+                            <span>@review.RequestType · @review.CreatedAt.ToLocalTime().ToString("MMM d")</span>
+                        </div>
+                        <span class="review-stars" aria-label="@review.Rating out of 5 stars">@(new string('★', review.Rating))</span>
+                    </div>
+                    @if (!string.IsNullOrWhiteSpace(review.Comment))
+                    {
+                        <blockquote>@review.Comment</blockquote>
+                    }
+                    <span class="review-tag">@review.RequestType</span>
+                </article>
+            }
         </div>
     </section>
 </main>

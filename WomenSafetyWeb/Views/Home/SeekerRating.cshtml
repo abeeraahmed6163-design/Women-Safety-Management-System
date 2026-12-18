@@ -1,3 +1,5 @@
+@model WomenSafetyWeb.Models.SeekerRatingViewModel
+
 @{
     ViewData["Title"] = "Rate your helper";
 }
@@ -24,39 +26,60 @@
             </div>
         </div>
 
-        <form class="rating-form" data-rating-form>
-            <p class="eyebrow">YOUR RECENT REQUEST</p>
-            <h2>How did Amara help?</h2>
-            <div class="helper-preview">
-                <div class="avatar avatar-rose avatar-large" aria-hidden="true">A</div>
-                <div><strong>Amara James</strong><span>Walking companion · Nov 18</span></div>
-                <span class="completed-chip"><span aria-hidden="true">✓</span> Completed</span>
-            </div>
+        <div class="rating-form">
+            @if (TempData["SuccessMessage"] is string successMessage)
+            {
+                <p class="form-success" role="status">@successMessage</p>
+            }
+            @if (TempData["ErrorMessage"] is string errorMessage)
+            {
+                <p class="text-danger" role="alert">@errorMessage</p>
+            }
 
-            <fieldset class="star-rating">
-                <legend>Your rating</legend>
-                <div class="star-options" role="radiogroup" aria-label="Choose a rating from one to five stars">
-                    <input type="radio" name="rating" id="rating-5" value="5" required checked />
-                    <label for="rating-5" aria-label="5 stars">★</label>
-                    <input type="radio" name="rating" id="rating-4" value="4" />
-                    <label for="rating-4" aria-label="4 stars">★</label>
-                    <input type="radio" name="rating" id="rating-3" value="3" />
-                    <label for="rating-3" aria-label="3 stars">★</label>
-                    <input type="radio" name="rating" id="rating-2" value="2" />
-                    <label for="rating-2" aria-label="2 stars">★</label>
-                    <input type="radio" name="rating" id="rating-1" value="1" />
-                    <label for="rating-1" aria-label="1 star">★</label>
-                </div>
-                <span class="rating-hint" data-rating-hint>Lovely experience</span>
-            </fieldset>
+            @if (Model.Requests.Count == 0)
+            {
+                <p class="eyebrow">YOUR RECENT REQUESTS</p>
+                <h2>Nothing to rate just yet</h2>
+                <p>Your completed requests will appear here once they are ready for feedback.</p>
+            }
 
-            <label class="field-label" for="rating-comment">Leave a note <span>Optional</span></label>
-            <textarea id="rating-comment" name="comment" rows="4" maxlength="500" placeholder="What made you feel supported?"></textarea>
-            <p class="privacy-note"><span aria-hidden="true">♡</span> Your comments are shared with the SafeHer community.</p>
+            @foreach (var request in Model.Requests)
+            {
+                var helperInitial = string.IsNullOrWhiteSpace(request.HelperName)
+                    ? "H"
+                    : request.HelperName[..1].ToUpperInvariant();
+                <form asp-controller="Home" asp-action="SubmitRating" method="post" class="rating-entry" data-rating-form>
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="RequestId" value="@request.RequestId" />
+                    <p class="eyebrow">YOUR COMPLETED REQUEST</p>
+                    <h2>How did @request.HelperName help?</h2>
+                    <div class="helper-preview">
+                        <div class="avatar avatar-rose avatar-large" aria-hidden="true">@helperInitial</div>
+                        <div><strong>@request.HelperName</strong><span>@request.RequestType · @(request.CompletedAt?.ToLocalTime().ToString("MMM d") ?? "Completed")</span></div>
+                        <span class="completed-chip"><span aria-hidden="true">✓</span> Completed</span>
+                    </div>
 
-            <button class="button button-primary submit-rating" type="submit">Share your experience <span aria-hidden="true">→</span></button>
-            <p class="form-success" data-rating-success role="status" hidden>Thank you for sharing a little kindness. Your feedback has been saved.</p>
-        </form>
+                    <fieldset class="star-rating">
+                        <legend>Your rating</legend>
+                        <div class="star-options" role="radiogroup" aria-label="Choose a rating from one to five stars">
+                            @for (int rating = 5; rating >= 1; rating--)
+                            {
+                                var ratingId = $"rating-{request.RequestId}-{rating}";
+                                <input type="radio" name="Rating" id="@ratingId" value="@rating" required />
+                                <label for="@ratingId" aria-label="@rating star@(rating == 1 ? "" : "s")">★</label>
+                            }
+                        </div>
+                        <span class="rating-hint" data-rating-hint>Choose a rating</span>
+                    </fieldset>
+
+                    <label class="field-label" for="comment-@request.RequestId">Leave a note <span>Optional</span></label>
+                    <textarea id="comment-@request.RequestId" name="Comment" rows="4" maxlength="500" placeholder="What made you feel supported?"></textarea>
+                    <p class="privacy-note"><span aria-hidden="true">♡</span> Your comments are shared with the SafeHer community.</p>
+
+                    <button class="button button-primary submit-rating" type="submit">Share your experience <span aria-hidden="true">→</span></button>
+                </form>
+            }
+        </div>
     </section>
 </main>
 

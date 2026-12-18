@@ -13,13 +13,20 @@ namespace WomenSafetyWeb.Services
             _configuration = configuration;
         }
 
+        public bool IsConfigured =>
+            !string.IsNullOrWhiteSpace(_configuration["EmailSettings:Email"]) &&
+            !string.IsNullOrWhiteSpace(_configuration["EmailSettings:AppPassword"]) &&
+            !string.IsNullOrWhiteSpace(_configuration["EmailSettings:SmtpServer"]) &&
+            _configuration.GetValue<int>("EmailSettings:Port") > 0;
+
         public async Task SendEmailAsync(
             string recipientEmail,
             string subject,
             string message)
         {
             var email = _configuration["EmailSettings:Email"];
-            var password = _configuration["EmailSettings:AppPassword"];
+            var password = _configuration["EmailSettings:AppPassword"]
+                ?.Replace(" ", string.Empty, StringComparison.Ordinal);
             var smtpServer = _configuration["EmailSettings:SmtpServer"];
             var port = _configuration.GetValue<int>("EmailSettings:Port");
 
@@ -51,11 +58,14 @@ namespace WomenSafetyWeb.Services
             }.ToMessageBody();
 
             using var smtp = new SmtpClient();
+            var socketOptions = port == 465
+                ? MailKit.Security.SecureSocketOptions.SslOnConnect
+                : MailKit.Security.SecureSocketOptions.StartTls;
 
             await smtp.ConnectAsync(
                 smtpServer,
                 port,
-                MailKit.Security.SecureSocketOptions.StartTls
+                socketOptions
             );
 
             await smtp.AuthenticateAsync(email, password);

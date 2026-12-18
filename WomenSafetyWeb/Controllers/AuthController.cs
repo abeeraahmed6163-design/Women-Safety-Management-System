@@ -184,6 +184,14 @@ namespace WomenSafetyWeb.Controllers
                 return View();
             }
 
+            if (!_emailService.IsConfigured)
+            {
+                ViewBag.ErrorMessage =
+                    "Email delivery is not configured. Set the EmailSettings SMTP values before requesting a verification code.";
+
+                return View();
+            }
+
             string? otp = null;
             string? token = null;
 
@@ -244,7 +252,6 @@ namespace WomenSafetyWeb.Controllers
                     <p>This link expires in 15 minutes.</p>";
             }
 
-            // SEND VERIFICATION EMAIL
             try
             {
                 await _emailService.SendEmailAsync(
@@ -261,7 +268,7 @@ namespace WomenSafetyWeb.Controllers
                 await _context.SaveChangesAsync();
 
                 ViewBag.ErrorMessage =
-                    "Email sending failed. Check the terminal for details.";
+                    "The verification email could not be sent. Check the SMTP settings and application logs, then try again.";
 
                 return View();
             }
