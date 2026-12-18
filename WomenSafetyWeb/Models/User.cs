@@ -26,6 +26,21 @@ namespace WomenSafetyWeb.Models
 
         public ICollection<EmergencyContact> EmergencyContacts { get; set; }
             = new List<EmergencyContact>();
+
+        public ICollection<HelpRequest> RequestsAsSeeker { get; set; }
+            = new List<HelpRequest>();
+
+        public ICollection<HelpRequest> RequestsAsHelper { get; set; }
+            = new List<HelpRequest>();
+
+        public ICollection<RequestUpdate> RequestUpdates { get; set; }
+            = new List<RequestUpdate>();
+
+        public ICollection<Feedback> FeedbackGiven { get; set; }
+            = new List<Feedback>();
+
+        public ICollection<Feedback> FeedbackReceived { get; set; }
+            = new List<Feedback>();
     }
 }
 

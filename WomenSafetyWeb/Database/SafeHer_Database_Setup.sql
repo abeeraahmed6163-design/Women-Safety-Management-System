@@ -80,6 +80,29 @@ BEGIN
 END
 GO
 
+IF OBJECT_ID('dbo.RequestUpdates', 'U') IS NULL
+BEGIN
+    CREATE TABLE dbo.RequestUpdates
+    (
+        RequestUpdateId INT IDENTITY(1,1) PRIMARY KEY,
+        RequestId INT NOT NULL,
+        HelperId INT NOT NULL,
+        Status NVARCHAR(30) NOT NULL,
+        UpdateText NVARCHAR(500) NOT NULL,
+        CreatedAt DATETIME2 NOT NULL DEFAULT GETUTCDATE(),
+
+        CONSTRAINT FK_RequestUpdates_HelpRequests
+            FOREIGN KEY (RequestId)
+            REFERENCES dbo.HelpRequests(RequestId)
+            ON DELETE CASCADE,
+
+        CONSTRAINT FK_RequestUpdates_Helper
+            FOREIGN KEY (HelperId)
+            REFERENCES dbo.Users(UserId)
+    );
+END
+GO
+
 -- =============================================
 -- 4. FEEDBACK TABLE
 -- =============================================
@@ -89,6 +112,7 @@ BEGIN
     CREATE TABLE dbo.Feedback
     (
         FeedbackId INT IDENTITY(1,1) PRIMARY KEY,
+        RequestId INT NULL,
         FromUserId INT NOT NULL,
         ToUserId INT NOT NULL,
         Rating INT NOT NULL,
@@ -104,8 +128,44 @@ BEGIN
 
         CONSTRAINT FK_Feedback_ToUser
             FOREIGN KEY (ToUserId)
-            REFERENCES dbo.Users(UserId)
+            REFERENCES dbo.Users(UserId),
+
+        CONSTRAINT FK_Feedback_HelpRequests
+            FOREIGN KEY (RequestId)
+            REFERENCES dbo.HelpRequests(RequestId)
     );
+END
+GO
+
+IF COL_LENGTH('dbo.Feedback', 'RequestId') IS NULL
+BEGIN
+    ALTER TABLE dbo.Feedback
+    ADD RequestId INT NULL;
+END
+GO
+
+IF NOT EXISTS (
+    SELECT 1 FROM sys.foreign_keys
+    WHERE name = 'FK_Feedback_HelpRequests'
+      AND parent_object_id = OBJECT_ID('dbo.Feedback')
+)
+BEGIN
+    ALTER TABLE dbo.Feedback
+    ADD CONSTRAINT FK_Feedback_HelpRequests
+        FOREIGN KEY (RequestId)
+        REFERENCES dbo.HelpRequests(RequestId);
+END
+GO
+
+IF NOT EXISTS (
+    SELECT 1 FROM sys.indexes
+    WHERE name = 'UX_Feedback_RequestId'
+      AND object_id = OBJECT_ID('dbo.Feedback')
+)
+BEGIN
+    CREATE UNIQUE INDEX UX_Feedback_RequestId
+    ON dbo.Feedback(RequestId)
+    WHERE RequestId IS NOT NULL;
 END
 GO
 
@@ -158,6 +218,39 @@ IF NOT EXISTS (
 BEGIN
     CREATE INDEX IX_EmailVerifications_UserId
     ON dbo.EmailVerifications(UserId);
+END
+GO
+
+IF NOT EXISTS (
+    SELECT 1 FROM sys.indexes
+    WHERE name = 'IX_HelpRequests_Status'
+      AND object_id = OBJECT_ID('dbo.HelpRequests')
+)
+BEGIN
+    CREATE INDEX IX_HelpRequests_Status
+    ON dbo.HelpRequests(Status);
+END
+GO
+
+IF NOT EXISTS (
+    SELECT 1 FROM sys.indexes
+    WHERE name = 'IX_RequestUpdates_RequestId_CreatedAt'
+      AND object_id = OBJECT_ID('dbo.RequestUpdates')
+)
+BEGIN
+    CREATE INDEX IX_RequestUpdates_RequestId_CreatedAt
+    ON dbo.RequestUpdates(RequestId, CreatedAt);
+END
+GO
+
+IF NOT EXISTS (
+    SELECT 1 FROM sys.indexes
+    WHERE name = 'IX_Feedback_ToUserId'
+      AND object_id = OBJECT_ID('dbo.Feedback')
+)
+BEGIN
+    CREATE INDEX IX_Feedback_ToUserId
+    ON dbo.Feedback(ToUserId);
 END
 GO
 

@@ -7,11 +7,27 @@ using WomenSafetyWeb.Data;
 var builder = WebApplication.CreateBuilder(args);
 
 // Database connection
+var databaseProvider = builder.Configuration["DatabaseProvider"] ?? "SqlServer";
+var connectionString = builder.Configuration.GetConnectionString("DefaultConnection")
+    ?? throw new InvalidOperationException(
+        "The DefaultConnection connection string is not configured.");
+
 builder.Services.AddDbContext<ApplicationDbContext>(options =>
-    options.UseSqlServer(
-        builder.Configuration.GetConnectionString("DefaultConnection")
-    )
-);
+{
+    if (databaseProvider.Equals("Sqlite", StringComparison.OrdinalIgnoreCase))
+    {
+        options.UseSqlite(connectionString);
+    }
+    else if (databaseProvider.Equals("SqlServer", StringComparison.OrdinalIgnoreCase))
+    {
+        options.UseSqlServer(connectionString);
+    }
+    else
+    {
+        throw new InvalidOperationException(
+            $"Unsupported database provider '{databaseProvider}'.");
+    }
+});
 
 // MVC services
 builder.Services.AddControllersWithViews();
@@ -28,7 +44,9 @@ builder.Services.AddAuthentication(
 
     options.Cookie.Name = "SafeHerAuth";
     options.Cookie.HttpOnly = true;
-    options.Cookie.SecurePolicy = CookieSecurePolicy.Always;
+    options.Cookie.SecurePolicy = builder.Environment.IsDevelopment()
+        ? CookieSecurePolicy.SameAsRequest
+        : CookieSecurePolicy.Always;
     options.Cookie.SameSite = SameSiteMode.Lax;
 
     options.ExpireTimeSpan = TimeSpan.FromHours(2);
@@ -38,6 +56,16 @@ builder.Services.AddAuthentication(
 builder.Services.AddAuthorization();
 
 var app = builder.Build();
+
+if (app.Environment.IsDevelopment() &&
+    databaseProvider.Equals("Sqlite", StringComparison.OrdinalIgnoreCase))
+{
+    await using var scope = app.Services.CreateAsyncScope();
+    var dbContext = scope.ServiceProvider
+        .GetRequiredService<ApplicationDbContext>();
+    await dbContext.Database.EnsureCreatedAsync();
+    await RequestSchemaInitializer.EnsureSqliteAsync(dbContext);
+}
 
 // HTTP request pipeline
 if (!app.Environment.IsDevelopment())
