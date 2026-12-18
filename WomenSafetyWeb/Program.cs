@@ -1,3 +1,4 @@
+
 using WomenSafetyWeb.Services;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.AspNetCore.Authentication.Cookies;
@@ -46,11 +47,8 @@ if (!app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
-<<<<<<< HEAD
-
-=======
 app.UseStaticFiles();
->>>>>>> eb1a537c33a8f3383374015a7e596bfd78d372fc
+
 app.UseRouting();
 
 // Authentication must come before Authorization

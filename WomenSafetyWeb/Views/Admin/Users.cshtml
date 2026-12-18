@@ -1,4 +1,6 @@
 
+@model List<WomenSafetyWeb.Models.AdminUserViewModel>
+
 @{
     Layout = null;
     ViewData["Title"] = "User Management";
@@ -159,6 +161,7 @@
     <div class="admin-layout">
 
         <aside class="admin-sidebar">
+
             <a href="/Admin" class="safeher-brand">
                 <span class="safeher-brand-mark">S</span>
                 <span>SafeHer</span>
@@ -167,6 +170,7 @@
             <p class="sidebar-heading">ADMIN PANEL</p>
 
             <nav class="sidebar-nav">
+
                 <a href="/Admin" class="sidebar-link">
                     <span class="nav-icon">⌂</span> Dashboard
                 </a>
@@ -190,6 +194,7 @@
                 <a href="/Admin/Reports" class="sidebar-link">
                     <span class="nav-icon">▥</span> Reports
                 </a>
+
             </nav>
 
             <div class="sidebar-note">
@@ -198,11 +203,13 @@
             </div>
 
             <a href="/Home/Index" class="sidebar-logout">Logout</a>
+
         </aside>
 
         <main class="admin-main">
 
             <header class="admin-topbar">
+
                 <div>
                     <span class="topbar-label">ADMINISTRATION</span>
                     <p class="topbar-subtitle">Manage registered users</p>
@@ -212,6 +219,7 @@
                     <div class="admin-avatar">A</div>
                     <span>Administrator</span>
                 </div>
+
             </header>
 
             <section class="users-content">
@@ -222,27 +230,35 @@
                     <p>View registered users and manage their account access.</p>
                 </div>
 
+                <!-- USER SUMMARY -->
+
                 <div class="users-summary">
+
                     <div class="summary-card">
                         <p>Total Users</p>
-                        <h2 id="totalUsers">0</h2>
+                        <h2>@Model.Count</h2>
                     </div>
 
                     <div class="summary-card">
                         <p>Active Users</p>
-                        <h2 id="activeUsers">0</h2>
+                        <h2>@Model.Count(u => !u.IsBlocked)</h2>
                     </div>
 
                     <div class="summary-card">
                         <p>Blocked Users</p>
-                        <h2 id="blockedUsers">0</h2>
+                        <h2>@Model.Count(u => u.IsBlocked)</h2>
                     </div>
+
                 </div>
 
+                <!-- REGISTERED USERS TABLE -->
+
                 <div class="users-card">
+
                     <h2>Registered Users</h2>
 
                     <table class="users-table">
+
                         <thead>
                             <tr>
                                 <th>Name</th>
@@ -253,100 +269,93 @@
                             </tr>
                         </thead>
 
-                        <tbody id="usersList"></tbody>
+                        <tbody>
+
+                            @if (Model.Count == 0)
+                            {
+                                <tr>
+                                    <td colspan="5" class="empty-message">
+                                        No users available.
+                                    </td>
+                                </tr>
+                            }
+                            else
+                            {
+                                @foreach (var user in Model)
+                                {
+                                    <tr>
+
+                                        <td>@user.FullName</td>
+
+                                        <td>@user.Email</td>
+
+                                        <td>@user.PhoneNumber</td>
+
+                                        <td>
+                                            @if (user.IsBlocked)
+                                            {
+                                                <span class="user-status blocked-status">
+                                                    Blocked
+                                                </span>
+                                            }
+                                            else
+                                            {
+                                                <span class="user-status active-status">
+                                                    Active
+                                                </span>
+                                            }
+                                        </td>
+
+                                        <td>
+
+                                            @if (user.IsBlocked)
+                                            {
+                                                <form action="/Admin/UnblockUser" method="post">
+                                                    @Html.AntiForgeryToken()
+
+                                                    <input type="hidden"
+                                                           name="userId"
+                                                           value="@user.UserId" />
+
+                                                    <button type="submit"
+                                                            class="action-btn unblock-btn">
+                                                        Unblock
+                                                    </button>
+                                                </form>
+                                            }
+                                            else
+                                            {
+                                                <form action="/Admin/BlockUser" method="post">
+                                                    @Html.AntiForgeryToken()
+
+                                                    <input type="hidden"
+                                                           name="userId"
+                                                           value="@user.UserId" />
+
+                                                    <button type="submit"
+                                                            class="action-btn block-btn">
+                                                        Block
+                                                    </button>
+                                                </form>
+                                            }
+
+                                        </td>
+
+                                    </tr>
+                                }
+                            }
+
+                        </tbody>
+
                     </table>
 
-                    <p id="emptyMessage" class="empty-message"
-                       style="display:none;">
-                        No users available.
-                    </p>
                 </div>
 
             </section>
+
         </main>
+
     </div>
-
-    <script>
-        let users = [
-            {
-                name: "Ayesha Khan",
-                email: "ayesha@example.com",
-                phone: "03001234567",
-                blocked: false
-            },
-            {
-                name: "Sara Ahmed",
-                email: "sara@example.com",
-                phone: "03111234567",
-                blocked: false
-            },
-            {
-                name: "Fatima Ali",
-                email: "fatima@example.com",
-                phone: "03221234567",
-                blocked: true
-            },
-            {
-                name: "Zainab Noor",
-                email: "zainab@example.com",
-                phone: "03331234567",
-                blocked: false
-            }
-        ];
-
-        function displayUsers() {
-            const list = document.getElementById("usersList");
-            const emptyMessage = document.getElementById("emptyMessage");
-
-            list.innerHTML = "";
-
-            let activeCount = 0;
-            let blockedCount = 0;
-
-            users.forEach((user, index) => {
-                if (user.blocked) {
-                    blockedCount++;
-                } else {
-                    activeCount++;
-                }
-
-                const status = user.blocked ? "Blocked" : "Active";
-
-                list.innerHTML += `
-                    <tr>
-                        <td>${user.name}</td>
-                        <td>${user.email}</td>
-                        <td>${user.phone}</td>
-                        <td>
-                            <span class="user-status ${user.blocked ? 'blocked-status' : 'active-status'}">
-                                ${status}
-                            </span>
-                        </td>
-                        <td>
-                            <button
-                                class="action-btn ${user.blocked ? 'unblock-btn' : 'block-btn'}"
-                                onclick="toggleBlock(${index})">
-                                ${user.blocked ? 'Unblock' : 'Block'}
-                            </button>
-                        </td>
-                    </tr>
-                `;
-            });
-
-            document.getElementById("totalUsers").textContent = users.length;
-            document.getElementById("activeUsers").textContent = activeCount;
-            document.getElementById("blockedUsers").textContent = blockedCount;
-
-            emptyMessage.style.display =
-                users.length === 0 ? "block" : "none";
-        }
-
-        function toggleBlock(index) {
-            users[index].blocked = !users[index].blocked;
-            displayUsers();
-        }
-
-        displayUsers();
-    </script>
 </body>
 </html>
+
