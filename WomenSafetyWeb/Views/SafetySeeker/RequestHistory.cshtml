@@ -1,0 +1,16 @@
+@{
+    ViewData["Title"] = "Request history";
+    Layout = "~/Views/Shared/_SeekerLayout.cshtml";
+}
+
+<section class="card" id="history">
+      <h2>Request history</h2>
+      <div class="scroll"><table>
+        <thead><tr><th>Request ID</th><th>Date</th><th>Type</th><th>Helper name</th><th>Helper ID</th><th>Status</th></tr></thead>
+        <tbody id="histRows"></tbody>
+      </table></div>
+    </section>
+
+@section Scripts {
+    <script src="~/js/seeker-history.js" asp-append-version="true"></script>
+}

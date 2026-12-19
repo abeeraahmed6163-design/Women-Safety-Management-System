@@ -1,0 +1,52 @@
+@{
+    var action = ViewContext.RouteData.Values["action"]?.ToString() ?? "Index";
+    string On(string a) => action == a ? "on" : "";
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>@ViewData["Title"] - SafeHer</title>
+    <link rel="stylesheet" href="~/css/seeker.css" asp-append-version="true">
+</head>
+<body>
+<header>
+    <button class="burger" id="burger" aria-label="Open menu" aria-expanded="false" aria-controls="sideNav"><span></span><span></span><span></span></button>
+    <span class="brand">SafeHer</span>
+    <a asp-controller="SafetySeeker" asp-action="Index">Home</a>
+    <a asp-controller="SafetySeeker" asp-action="Feedback">Feedback</a>
+    <a asp-controller="Account" asp-action="Logout">Log out</a>
+    @* Profile icon: opens Profile; when Profile is open, clicking again goes back to Home *@
+    <a class="avatar" asp-controller="SafetySeeker" asp-action="@(action == "Profile" ? "Index" : "Profile")" aria-label="Profile"><span id="avInit">A</span></a>
+</header>
+
+<div class="scrim" id="scrim"></div>
+<nav class="side" id="sideNav" aria-label="Seeker menu">
+    <div class="dhead">
+        <button class="burger" id="burger2" type="button" aria-label="Close menu"><span></span><span></span><span></span></button>
+        <span class="brand2">SafeHer</span>
+    </div>
+    <a class="@On("Index")" asp-controller="SafetySeeker" asp-action="Index"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Home</a>
+    <a class="@On("Profile")" asp-controller="SafetySeeker" asp-action="Profile"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg>Profile</a>
+    <a class="@On("MyRequests")" asp-controller="SafetySeeker" asp-action="MyRequests"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/></svg>My requests</a>
+    <a class="@On("HelperStatus")" asp-controller="SafetySeeker" asp-action="HelperStatus"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2 20c0-3.6 3.1-6 7-6s7 2.4 7 6M16 4.5a3.5 3.5 0 0 1 0 7M18 14.5c2.3.7 4 2.6 4 5.5"/></svg>Helper status</a>
+    <a class="@On("SafetyTips")" asp-controller="SafetySeeker" asp-action="SafetyTips"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 4 6v6c0 4.5 3.2 7.8 8 9 4.8-1.2 8-4.5 8-9V6z"/><path d="m9 12 2 2 4-4"/></svg>Safety tips</a>
+    <a class="@On("EmergencyContacts")" asp-controller="SafetySeeker" asp-action="EmergencyContacts"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="4"/><path d="M2 21c0-3.9 3.1-6 7-6s7 2.1 7 6M19 8v6M16 11h6"/></svg>Add emergency contact</a>
+    <a class="@On("RequestHistory")" asp-controller="SafetySeeker" asp-action="RequestHistory"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Request history</a>
+    <a class="@On("EmergencyHelpline")" asp-controller="SafetySeeker" asp-action="EmergencyHelpline"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/></svg>Emergency helpline</a>
+    @* "Use as helper": button only for now. Later point it to the helper dashboard, e.g. asp-controller="CommunityHelper" asp-action="Index" *@
+    <a href="#" style="margin-top:10px;border-top:1px solid var(--line);border-radius:0 0 12px 12px;padding-top:16px"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-4.4-9.3-9A5.2 5.2 0 0 1 12 6.6 5.2 5.2 0 0 1 21.3 12C19 16.6 12 21 12 21z"/></svg>Use as helper</a>
+</nav>
+
+<div class="layout">
+    <main>
+        @RenderBody()
+    </main>
+</div>
+
+<script src="~/js/seeker-core.js" asp-append-version="true"></script>
+<script src="~/js/seeker-layout.js" asp-append-version="true"></script>
+@await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>
