@@ -4,7 +4,8 @@
 
     function render() {
         var live = SS.get("live");
-        $("wName").textContent = SS.get("profile").name;
+        var welcomeName = $("wName");
+        welcomeName.textContent = welcomeName.dataset.userName || SS.get("profile").name;
         $("reqRowsHome").innerHTML = SS.reqRowsHtml(SS.get("reqs"));
         $("helperRowsHome").innerHTML = SS.helperRowsHtml(live);
         if (!live) return;

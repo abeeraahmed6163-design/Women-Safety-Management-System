@@ -16,7 +16,8 @@ namespace WomenSafetyWeb.Controllers
             _context = context;
         }
 
-        public IActionResult Index() => View();              // Dashboard: SOS, Live alert, Helper status, My requests
+        [Authorize]
+        public IActionResult Index() => View();
         public IActionResult MyRequests() => View();
         public IActionResult HelperStatus() => View();
         public IActionResult Profile() => View();

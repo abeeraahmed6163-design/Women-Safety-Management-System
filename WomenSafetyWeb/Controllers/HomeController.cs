@@ -69,7 +69,8 @@ public class HomeController : Controller
             RequestId = requestId,
             HelperId = helperId,
             Status = HelpRequest.AcceptedStatus,
-            UpdateText = "Request accepted."
+            UpdateText = "Request accepted.",
+            CreatedAt = DateTime.UtcNow
         });
 
         await _context.SaveChangesAsync();
@@ -127,7 +128,8 @@ public class HomeController : Controller
             RequestId = requestId,
             HelperId = helperId,
             Status = HelpRequest.InProgressStatus,
-            UpdateText = update
+            UpdateText = update,
+            CreatedAt = DateTime.UtcNow
         });
 
         await _context.SaveChangesAsync();
@@ -174,7 +176,8 @@ public class HomeController : Controller
             RequestId = requestId,
             HelperId = helperId,
             Status = HelpRequest.CompletedStatus,
-            UpdateText = "Request marked as completed."
+            UpdateText = "Request marked as completed.",
+            CreatedAt = DateTime.UtcNow
         });
 
         await _context.SaveChangesAsync();

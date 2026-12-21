@@ -335,7 +335,7 @@ namespace WomenSafetyWeb.Controllers
 
             await SignInUserAsync(verification.User);
 
-            return RedirectToAction("ChooseRole");
+            return RedirectToAction("Index", "SafetySeeker");
         }
 
         // LOGIN EMAIL LINK CONFIRMATION PAGE
@@ -380,7 +380,7 @@ namespace WomenSafetyWeb.Controllers
 
             await SignInUserAsync(verification.User);
 
-            return RedirectToAction("ChooseRole");
+            return RedirectToAction("Index", "SafetySeeker");
         }
 
         // SIGN IN USER
@@ -415,7 +415,7 @@ namespace WomenSafetyWeb.Controllers
         // ROLE SELECTION PAGE
         public IActionResult ChooseRole()
         {
-            return View();
+            return RedirectToAction("Index", "SafetySeeker");
         }
 
         // HASH OTP AND TOKEN

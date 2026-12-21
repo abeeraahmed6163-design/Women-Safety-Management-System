@@ -1,0 +1,77 @@
+@{
+    ViewData["Title"] = "Seeker dashboard";
+    Layout = "~/Views/Shared/_SeekerLayout.cshtml";
+}
+
+<section class="hero" aria-labelledby="welcome-heading">
+    <div>
+        <p class="tagline">SAFEHER COMMUNITY</p>
+        <h1 id="welcome-heading">Welcome, <span id="wName" data-user-name="@User.Identity?.Name">there</span></h1>
+        <p class="sub">Your safety matters. Reach out for help or check on your active requests.</p>
+    </div>
+    <button class="sos" id="sosBtn" type="button" aria-label="Create an SOS request">SOS</button>
+</section>
+
+<section class="card" id="live" aria-labelledby="live-heading">
+    <h2 id="live-heading">Live alert</h2>
+    <div id="liveBody">
+        <p class="empty">There is no active alert. Use SOS if you need help.</p>
+    </div>
+</section>
+
+<section class="card" aria-labelledby="requests-heading">
+    <h2 id="requests-heading">My active requests</h2>
+    <div class="scroll">
+        <table>
+            <thead>
+                <tr><th>Request ID</th><th>Date</th><th>Type</th><th>Status</th><th>Action</th></tr>
+            </thead>
+            <tbody id="reqRowsHome"></tbody>
+        </table>
+    </div>
+</section>
+
+<section class="card" aria-labelledby="helpers-heading">
+    <h2 id="helpers-heading">Helper status</h2>
+    <div class="scroll">
+        <table>
+            <thead>
+                <tr><th>Helper ID</th><th>Name</th><th>Distance</th><th>Phone</th><th>Status</th></tr>
+            </thead>
+            <tbody id="helperRowsHome"></tbody>
+        </table>
+    </div>
+</section>
+
+<dialog id="dlg" aria-labelledby="sos-dialog-heading">
+    <h2 id="sos-dialog-heading">Send an SOS request</h2>
+    <p class="sub">Share what is happening so nearby helpers can respond.</p>
+
+    <label for="type">What kind of help do you need?</label>
+    <select id="type">
+        <option>Harassment</option>
+        <option>Being followed</option>
+        <option>Medical</option>
+        <option>Unsafe place</option>
+        <option>Cyber harassment</option>
+        <option>Other</option>
+    </select>
+
+    <label for="loc">Your location</label>
+    <input id="loc" type="text" autocomplete="street-address" placeholder="Enter a nearby place or address">
+
+    <label for="time">Time</label>
+    <input id="time" type="text" readonly>
+
+    <label for="desc">Details (optional)</label>
+    <textarea id="desc" rows="3" maxlength="500" placeholder="Add any details that could help"></textarea>
+
+    <div class="row">
+        <button class="btn ghost" id="cancel" type="button">Cancel</button>
+        <button class="btn" id="send" type="button">Send request</button>
+    </div>
+</dialog>
+
+@section Scripts {
+    <script src="~/js/seeker-dashboard.js" asp-append-version="true"></script>
+}
