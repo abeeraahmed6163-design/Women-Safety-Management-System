@@ -15,7 +15,7 @@
     <button class="burger" id="burger" aria-label="Open menu" aria-expanded="false" aria-controls="sideNav"><span></span><span></span><span></span></button>
     <span class="brand">SafeHer</span>
     <a asp-controller="SafetySeeker" asp-action="Index">Home</a>
-    <a asp-controller="SafetySeeker" asp-action="Feedback">Feedback</a>
+    <a asp-controller="SafetySeeker" asp-action="SeekerRating">Feedback</a>
     <a asp-controller="Account" asp-action="Logout">Log out</a>
     @* Profile icon: opens Profile; when Profile is open, clicking again goes back to Home *@
     <a class="avatar" asp-controller="SafetySeeker" asp-action="@(action == "Profile" ? "Index" : "Profile")" aria-label="Profile"><span id="avInit">A</span></a>
@@ -34,9 +34,9 @@
     <a class="@On("SafetyTips")" asp-controller="SafetySeeker" asp-action="SafetyTips"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 4 6v6c0 4.5 3.2 7.8 8 9 4.8-1.2 8-4.5 8-9V6z"/><path d="m9 12 2 2 4-4"/></svg>Safety tips</a>
     <a class="@On("EmergencyContacts")" asp-controller="SafetySeeker" asp-action="EmergencyContacts"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="4"/><path d="M2 21c0-3.9 3.1-6 7-6s7 2.1 7 6M19 8v6M16 11h6"/></svg>Add emergency contact</a>
     <a class="@On("RequestHistory")" asp-controller="SafetySeeker" asp-action="RequestHistory"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Request history</a>
+    <a class="@On("SeekerRating")" asp-controller="SafetySeeker" asp-action="SeekerRating"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 2.7 5.5 6.1.9-4.4 4.3 1 6.1-5.4-2.9-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg>Rate helper</a>
     <a class="@On("EmergencyHelpline")" asp-controller="SafetySeeker" asp-action="EmergencyHelpline"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/></svg>Emergency helpline</a>
-    @* "Use as helper": button only for now. Later point it to the helper dashboard, e.g. asp-controller="CommunityHelper" asp-action="Index" *@
-    <a href="#" style="margin-top:10px;border-top:1px solid var(--line);border-radius:0 0 12px 12px;padding-top:16px"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-4.4-9.3-9A5.2 5.2 0 0 1 12 6.6 5.2 5.2 0 0 1 21.3 12C19 16.6 12 21 12 21z"/></svg>Use as helper</a>
+    <a asp-controller="CommunityHelper" asp-action="Index" style="margin-top:10px;border-top:1px solid var(--line);border-radius:0 0 12px 12px;padding-top:16px"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-4.4-9.3-9A5.2 5.2 0 0 1 12 6.6 5.2 5.2 0 0 1 21.3 12C19 16.6 12 21 12 21z"/></svg>Use as helper</a>
 </nav>
 
 <div class="layout">
