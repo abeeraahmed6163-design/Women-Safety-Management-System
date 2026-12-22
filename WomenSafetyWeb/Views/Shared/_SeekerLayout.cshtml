@@ -9,6 +9,11 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <title>@ViewData["Title"] - SafeHer</title>
     <link rel="stylesheet" href="~/css/seeker.css" asp-append-version="true">
+    <style>
+        .cbtn{background:none;border:1px solid var(--mauve);color:inherit;font:inherit;font-size:15px;line-height:1.2;padding:5px 14px;border-radius:99px;cursor:pointer}
+        .cbtn:hover,.cbtn:focus-visible{background:var(--petal);outline:none}
+        #complaintDlg{width:min(92vw,460px)}
+    </style>
 </head>
 <body>
 <header>
@@ -16,7 +21,8 @@
     <span class="brand">SafeHer</span>
     <a asp-controller="SafetySeeker" asp-action="Index">Home</a>
     <a asp-controller="SafetySeeker" asp-action="Feedback">Feedback</a>
-    <a asp-controller="Account" asp-action="Logout">Log out</a>
+    <a asp-controller="Auth" asp-action="Logout">Log out</a>
+    <button type="button" class="cbtn" id="complaintBtn" aria-haspopup="dialog">Complaint</button>
     @* Profile icon: opens Profile; when Profile is open, clicking again goes back to Home *@
     <a class="avatar" asp-controller="SafetySeeker" asp-action="@(action == "Profile" ? "Index" : "Profile")" aria-label="Profile"><span id="avInit">A</span></a>
 </header>
@@ -34,6 +40,7 @@
     <a class="@On("SafetyTips")" asp-controller="SafetySeeker" asp-action="SafetyTips"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 4 6v6c0 4.5 3.2 7.8 8 9 4.8-1.2 8-4.5 8-9V6z"/><path d="m9 12 2 2 4-4"/></svg>Safety tips</a>
     <a class="@On("EmergencyContacts")" asp-controller="SafetySeeker" asp-action="EmergencyContacts"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="4"/><path d="M2 21c0-3.9 3.1-6 7-6s7 2.1 7 6M19 8v6M16 11h6"/></svg>Add emergency contact</a>
     <a class="@On("RequestHistory")" asp-controller="SafetySeeker" asp-action="RequestHistory"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Request history</a>
+    <a class="@On("Complaints")" asp-controller="SafetySeeker" asp-action="Complaints"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4M5 4h11l-2 4 2 4H5"/></svg>Complaints</a>
     <a class="@On("EmergencyHelpline")" asp-controller="SafetySeeker" asp-action="EmergencyHelpline"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/></svg>Emergency helpline</a>
     @* "Use as helper": button only for now. Later point it to the helper dashboard, e.g. asp-controller="CommunityHelper" asp-action="Index" *@
     <a href="#" style="margin-top:10px;border-top:1px solid var(--line);border-radius:0 0 12px 12px;padding-top:16px"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-4.4-9.3-9A5.2 5.2 0 0 1 12 6.6 5.2 5.2 0 0 1 21.3 12C19 16.6 12 21 12 21z"/></svg>Use as helper</a>
@@ -44,6 +51,32 @@
         @RenderBody()
     </main>
 </div>
+
+<dialog id="complaintDlg" aria-labelledby="cmpTitle">
+    <h2 id="cmpTitle">Submit a complaint</h2>
+    <p class="sub" style="margin-bottom:12px">Tell us what went wrong. Our team will review it.</p>
+    <label for="cmpType">Complaint type</label>
+    <select id="cmpType">
+        <option>Helper behaviour</option>
+        <option>Helper did not arrive</option>
+        <option>Delay in response</option>
+        <option>App problem</option>
+        <option>Other</option>
+    </select>
+    <label for="cmpRef">Request ID (optional)</label>
+    <input id="cmpRef" placeholder="e.g. R-1042">
+    <label for="cmpHelper">Helper ID (optional)</label>
+    <input id="cmpHelper" placeholder="e.g. H-21">
+    <label for="cmpSubject">Subject</label>
+    <input id="cmpSubject" maxlength="80" placeholder="Short title">
+    <label for="cmpDesc">Description</label>
+    <textarea id="cmpDesc" rows="4" placeholder="What happened?"></textarea>
+    <p class="sub" id="cmpMsg" role="status"></p>
+    <div class="row" style="margin-top:18px;justify-content:flex-end">
+        <button type="button" class="btn ghost" id="cmpCancel">Cancel</button>
+        <button type="button" class="btn" id="cmpSend">Submit complaint</button>
+    </div>
+</dialog>
 
 <script src="~/js/seeker-core.js" asp-append-version="true"></script>
 <script src="~/js/seeker-layout.js" asp-append-version="true"></script>

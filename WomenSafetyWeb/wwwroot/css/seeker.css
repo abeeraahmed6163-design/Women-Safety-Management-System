@@ -104,3 +104,10 @@ label{display:block;font-weight:600;font-size:14px;margin:12px 0 4px}
 input,select,textarea{width:100%;padding:10px;border-radius:10px;border:1px solid var(--carnation);background:var(--bg);color:var(--ink);font:inherit}
 @media (max-width:760px){.layout{padding:16px}header{padding:10px 16px;gap:12px}}
 @media (prefers-reduced-motion:no-preference){.sos{transition:transform .15s}.sos:active{transform:scale(.95)}}
+
+/* Dark mode when the device is set to dark (same colours as data-theme="dark") */
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){color-scheme:dark;--bg:#26101a;--surface:#341a26;--ink:#fbe9f0;--muted:#cfa3b4;--line:#4d2a3a;--petal:#4d2a3a;--ok:#6fd0a0;--warn:#f0b35c}
+  :root:not([data-theme="light"]) .tag.bad{color:#ff9a93}
+}
+

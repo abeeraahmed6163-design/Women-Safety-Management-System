@@ -13,5 +13,6 @@ namespace WomenSafetyWeb.Controllers
         public IActionResult RequestHistory() => View();
         public IActionResult EmergencyHelpline() => View();
         public IActionResult Feedback() => View();
+        public IActionResult Complaints() => View();
     }
 }
