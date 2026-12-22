@@ -1,4 +1,3 @@
-
 namespace WomenSafetyWeb.Models
 {
     public class User
@@ -15,14 +14,13 @@ namespace WomenSafetyWeb.Models
 
         public string PasswordHash { get; set; } = string.Empty;
 
-        // User account role: Helper or Seeker
         public string Role { get; set; } = string.Empty;
 
-        // Email ownership verification during registration
         public bool IsEmailVerified { get; set; } = false;
 
-        public DateTime CreatedAt { get; set; }
-            = DateTime.Now;
+        public bool IsBlocked { get; set; } = false;
+
+        public DateTime CreatedAt { get; set; } = DateTime.Now;
 
         public ICollection<EmergencyContact> EmergencyContacts { get; set; }
             = new List<EmergencyContact>();

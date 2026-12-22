@@ -1,7 +1,14 @@
 
+@using System.Linq
+@model List<WomenSafetyWeb.Models.HelpRequest>
+
 @{
     Layout = null;
     ViewData["Title"] = "Safety Requests";
+
+    int totalRequests = Model.Count;
+    int pendingRequests = Model.Count(r => r.Status == WomenSafetyWeb.Models.HelpRequest.PendingStatus);
+    int completedRequests = Model.Count(r => r.Status == WomenSafetyWeb.Models.HelpRequest.CompletedStatus);
 }
 
 <!DOCTYPE html>
@@ -110,6 +117,11 @@
             color: #98712D;
         }
 
+        .accepted {
+            background: #E8EAF5;
+            color: #555F91;
+        }
+
         .in-progress {
             background: #E8EAF5;
             color: #555F91;
@@ -128,6 +140,21 @@
             color: var(--safeher-ink);
             cursor: pointer;
             font-size: 12px;
+        }
+
+        .update-btn {
+            margin-top: 6px;
+            padding: 7px 11px;
+            border: none;
+            border-radius: 6px;
+            background: var(--safeher-ink);
+            color: white;
+            cursor: pointer;
+            font-size: 11px;
+        }
+
+        .update-btn:hover {
+            opacity: 0.85;
         }
 
         .empty-message {
@@ -228,17 +255,17 @@
 
                     <div class="summary-card">
                         <p>Total Requests</p>
-                        <h2 id="totalRequests">0</h2>
+                        <h2>@totalRequests</h2>
                     </div>
 
                     <div class="summary-card">
                         <p>Pending Requests</p>
-                        <h2 id="pendingRequests">0</h2>
+                        <h2>@pendingRequests</h2>
                     </div>
 
                     <div class="summary-card">
-                        <p>Resolved Requests</p>
-                        <h2 id="resolvedRequests">0</h2>
+                        <p>Completed Requests</p>
+                        <h2>@completedRequests</h2>
                     </div>
 
                 </div>
@@ -261,14 +288,110 @@
                             </tr>
                         </thead>
 
-                        <tbody id="requestsList"></tbody>
+                        <tbody>
+
+                            @foreach (var request in Model)
+                            {
+                                var statusClass = "pending";
+
+                                if (request.Status == WomenSafetyWeb.Models.HelpRequest.AcceptedStatus)
+                                {
+                                    statusClass = "accepted";
+                                }
+                                else if (request.Status == WomenSafetyWeb.Models.HelpRequest.InProgressStatus)
+                                {
+                                    statusClass = "in-progress";
+                                }
+                                else if (request.Status == WomenSafetyWeb.Models.HelpRequest.CompletedStatus)
+                                {
+                                    statusClass = "resolved";
+                                }
+
+                                <tr>
+
+                                    <td>
+                                        @(request.Seeker?.FullName ?? "Unknown")
+                                    </td>
+
+                                    <td>
+                                        @(request.Seeker?.PhoneNumber ?? "N/A")
+                                    </td>
+
+                                    <td>
+                                        @(request.Seeker?.Address ?? "Not provided")
+                                    </td>
+
+                                    <td>
+                                        <strong>@request.RequestType</strong>
+                                        <br />
+                                        @(request.Description ?? "No description")
+                                    </td>
+
+                                    <td>
+                                        @request.RequestDate.ToString("dd MMM yyyy")
+                                    </td>
+
+                                    <td>
+                                        <span class="status @statusClass">
+                                            @request.Status
+                                        </span>
+                                    </td>
+
+                                    <td>
+
+                                        <form action="/Admin/UpdateRequestStatus" method="post">
+
+                                            @Html.AntiForgeryToken()
+
+                                            <input type="hidden"
+                                                   name="requestId"
+                                                   value="@request.RequestId" />
+
+                                            <select name="status" class="action-select">
+
+                                                <option value="Pending"
+                                                        selected="@(request.Status == WomenSafetyWeb.Models.HelpRequest.PendingStatus)">
+                                                    Pending
+                                                </option>
+
+                                                <option value="Accepted"
+                                                        selected="@(request.Status == WomenSafetyWeb.Models.HelpRequest.AcceptedStatus)">
+                                                    Accepted
+                                                </option>
+
+                                                <option value="InProgress"
+                                                        selected="@(request.Status == WomenSafetyWeb.Models.HelpRequest.InProgressStatus)">
+                                                    In Progress
+                                                </option>
+
+                                                <option value="Completed"
+                                                        selected="@(request.Status == WomenSafetyWeb.Models.HelpRequest.CompletedStatus)">
+                                                    Completed
+                                                </option>
+
+                                            </select>
+
+                                            <button type="submit" class="update-btn">
+                                                Update
+                                            </button>
+
+                                        </form>
+
+                                    </td>
+
+                                </tr>
+                            }
+
+                        </tbody>
 
                     </table>
 
-                    <p id="emptyMessage" class="empty-message"
-                       style="display:none;">
-                        No safety requests available.
-                    </p>
+                    @if (!Model.Any())
+                    {
+                        <p class="empty-message">
+                            No safety requests available.
+                        </p>
+                    }
 
                 </div>
 
@@ -278,132 +401,6 @@
 
     </div>
 
-    <script>
-
-        let requests = [
-            {
-                name: "Ayesha Khan",
-                phone: "03001234567",
-                location: "Johar Town, Lahore",
-                description: "Requesting assistance while travelling.",
-                date: "12 Dec 2026",
-                status: "Pending"
-            },
-            {
-                name: "Sara Ahmed",
-                phone: "03111234567",
-                location: "Gulberg, Lahore",
-                description: "Reporting an unsafe situation near her workplace.",
-                date: "11 Dec 2026",
-                status: "In Progress"
-            },
-            {
-                name: "Zainab Noor",
-                phone: "03331234567",
-                location: "Model Town, Lahore",
-                description: "Request for follow-up assistance.",
-                date: "10 Dec 2026",
-                status: "Resolved"
-            },
-            {
-                name: "Fatima Ali",
-                phone: "03221234567",
-                location: "DHA, Lahore",
-                description: "Reporting a safety concern in her area.",
-                date: "09 Dec 2026",
-                status: "Pending"
-            }
-        ];
-
-        function displayRequests() {
-
-            const list = document.getElementById("requestsList");
-            const emptyMessage = document.getElementById("emptyMessage");
-
-            list.innerHTML = "";
-
-            let pendingCount = 0;
-            let resolvedCount = 0;
-
-            requests.forEach((request, index) => {
-
-                if (request.status === "Pending") {
-                    pendingCount++;
-                }
-
-                if (request.status === "Resolved") {
-                    resolvedCount++;
-                }
-
-                let statusClass = "";
-
-                if (request.status === "Pending") {
-                    statusClass = "pending";
-                }
-                else if (request.status === "In Progress") {
-                    statusClass = "in-progress";
-                }
-                else {
-                    statusClass = "resolved";
-                }
-
-                list.innerHTML += `
-                    <tr>
-                        <td>${request.name}</td>
-                        <td>${request.phone}</td>
-                        <td>${request.location}</td>
-                        <td>${request.description}</td>
-                        <td>${request.date}</td>
-
-                        <td>
-                            <span class="status ${statusClass}">
-                                ${request.status}
-                            </span>
-                        </td>
-
-                        <td>
-                            <select class="action-select"
-                                onchange="updateStatus(${index}, this.value)">
-
-                                <option value="Pending"
-                                    ${request.status === "Pending" ? "selected" : ""}>
-                                    Pending
-                                </option>
-
-                                <option value="In Progress"
-                                    ${request.status === "In Progress" ? "selected" : ""}>
-                                    In Progress
-                                </option>
-
-                                <option value="Resolved"
-                                    ${request.status === "Resolved" ? "selected" : ""}>
-                                    Resolved
-                                </option>
-
-                            </select>
-                        </td>
-                    </tr>
-                `;
-            });
-
-            document.getElementById("totalRequests").textContent = requests.length;
-            document.getElementById("pendingRequests").textContent = pendingCount;
-            document.getElementById("resolvedRequests").textContent = resolvedCount;
-
-            emptyMessage.style.display =
-                requests.length === 0 ? "block" : "none";
-        }
-
-        function updateStatus(index, newStatus) {
-
-            requests[index].status = newStatus;
-
-            displayRequests();
-        }
-
-        displayRequests();
-
-    </script>
-
 </body>
 </html>
+
