@@ -78,20 +78,47 @@
                             </a>
                         </li>
 
-                        <li class="nav-item ms-lg-3">
-                            <a class="button button-outline nav-login"
-                               asp-controller="Auth"
-                               asp-action="Login">
-                                Login
-                            </a>
-                        </li>
+                        @if (User.Identity?.IsAuthenticated == true)
+                        {
+                            @if (User.IsInRole("Admin"))
+                            {
+                                <li class="nav-item ms-lg-3">
+                                    <a class="nav-link" asp-controller="Admin" asp-action="Index">Admin Dashboard</a>
+                                </li>
+                            }
 
-                        <li class="nav-item ms-lg-2">
-                            <a class="button button-primary nav-join"
-                               href="#join">
-                                Join Us
-                            </a>
-                        </li>
+                            <li class="nav-item ms-lg-2">
+                                <form asp-controller="Auth" asp-action="Logout" method="post">
+                                    @Html.AntiForgeryToken()
+                                    <button class="nav-link" type="submit">Log out</button>
+                                </form>
+                            </li>
+                        }
+                        else
+                        {
+                            <li class="nav-item ms-lg-3">
+                                <a class="button button-outline"
+                                   asp-controller="Admin"
+                                   asp-action="Index">
+                                    Admin Login
+                                </a>
+                            </li>
+
+                            <li class="nav-item ms-lg-2">
+                                <a class="button button-outline nav-login"
+                                   asp-controller="Auth"
+                                   asp-action="Login">
+                                    Login
+                                </a>
+                            </li>
+
+                            <li class="nav-item ms-lg-2">
+                                <a class="button button-primary nav-join"
+                                   href="#join">
+                                    Join Us
+                                </a>
+                            </li>
+                        }
 
                     </ul>
 

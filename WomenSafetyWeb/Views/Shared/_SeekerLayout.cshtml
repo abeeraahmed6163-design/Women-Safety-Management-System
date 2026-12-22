@@ -42,8 +42,7 @@
     <a class="@On("RequestHistory")" asp-controller="SafetySeeker" asp-action="RequestHistory"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Request history</a>
     <a class="@On("Complaints")" asp-controller="SafetySeeker" asp-action="Complaints"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4M5 4h11l-2 4 2 4H5"/></svg>Complaints</a>
     <a class="@On("EmergencyHelpline")" asp-controller="SafetySeeker" asp-action="EmergencyHelpline"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/></svg>Emergency helpline</a>
-    @* "Use as helper": button only for now. Later point it to the helper dashboard, e.g. asp-controller="CommunityHelper" asp-action="Index" *@
-    <a href="#" style="margin-top:10px;border-top:1px solid var(--line);border-radius:0 0 12px 12px;padding-top:16px"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-4.4-9.3-9A5.2 5.2 0 0 1 12 6.6 5.2 5.2 0 0 1 21.3 12C19 16.6 12 21 12 21z"/></svg>Use as helper</a>
+    <a asp-controller="CommunityHelper" asp-action="Index" style="margin-top:10px;border-top:1px solid var(--line);border-radius:0 0 12px 12px;padding-top:16px"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-4.4-9.3-9A5.2 5.2 0 0 1 12 6.6 5.2 5.2 0 0 1 21.3 12C19 16.6 12 21 12 21z"/></svg>Use as helper</a>
 </nav>
 
 <div class="layout">

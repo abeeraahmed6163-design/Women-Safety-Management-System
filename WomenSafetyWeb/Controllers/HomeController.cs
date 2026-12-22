@@ -23,62 +23,9 @@ public class HomeController : Controller
     }
 
     [Authorize]
-    public async Task<IActionResult> Helper()
+    public IActionResult Helper()
     {
-        if (!TryGetCurrentUserId(out int helperId))
-            return Challenge();
-
-        var helper = await _context.Users
-            .Where(user => user.UserId == helperId)
-            .Select(user => new { user.FullName, user.CreatedAt })
-            .SingleOrDefaultAsync();
-
-        if (helper == null)
-            return Challenge();
-
-        var ratingQuery = _context.Feedback
-            .Where(feedback => feedback.ToUserId == helperId);
-        int ratingCount = await ratingQuery.CountAsync();
-        double averageRating = ratingCount == 0
-            ? 0
-            : await ratingQuery.AverageAsync(feedback => (double)feedback.Rating);
-
-        var requests = await _context.HelpRequests
-            .Where(request =>
-                (request.Status == HelpRequest.PendingStatus &&
-                 request.SeekerId != helperId) ||
-                request.HelperId == helperId)
-            .OrderByDescending(request => request.RequestDate)
-            .Select(request => new HelperRequestViewModel
-            {
-                RequestId = request.RequestId,
-                RequestType = request.RequestType,
-                Description = request.Description,
-                SeekerName = request.Seeker!.FullName,
-                RequestDate = request.RequestDate,
-                Status = request.Status,
-                LatestUpdate = request.Updates
-                    .OrderByDescending(update => update.CreatedAt)
-                    .Select(update => update.UpdateText)
-                    .FirstOrDefault()
-            })
-            .ToListAsync();
-
-        var model = new HelperDashboardViewModel
-        {
-            HelperName = helper.FullName,
-            MemberSince = helper.CreatedAt,
-            CompletedRequests = await _context.HelpRequests.CountAsync(request =>
-                request.HelperId == helperId &&
-                request.Status == HelpRequest.CompletedStatus),
-            AvailableRequestCount = requests.Count(request =>
-                request.Status == HelpRequest.PendingStatus),
-            RatingCount = ratingCount,
-            AverageRating = averageRating,
-            Requests = requests
-        };
-
-        return View(model);
+        return RedirectToAction("Index", "CommunityHelper");
     }
 
     [Authorize]
@@ -122,14 +69,15 @@ public class HomeController : Controller
             RequestId = requestId,
             HelperId = helperId,
             Status = HelpRequest.AcceptedStatus,
-            UpdateText = "Request accepted."
+            UpdateText = "Request accepted.",
+            CreatedAt = DateTime.UtcNow
         });
 
         await _context.SaveChangesAsync();
         await transaction.CommitAsync();
 
         TempData["SuccessMessage"] = "You accepted the request.";
-        return RedirectToAction(nameof(Helper));
+        return RedirectToAction("Index", "CommunityHelper");
     }
 
     [Authorize]
@@ -180,13 +128,14 @@ public class HomeController : Controller
             RequestId = requestId,
             HelperId = helperId,
             Status = HelpRequest.InProgressStatus,
-            UpdateText = update
+            UpdateText = update,
+            CreatedAt = DateTime.UtcNow
         });
 
         await _context.SaveChangesAsync();
         await transaction.CommitAsync();
         TempData["SuccessMessage"] = "Your progress update was saved.";
-        return RedirectToAction(nameof(Helper));
+        return RedirectToAction("Index", "CommunityHelper");
     }
 
     [Authorize]
@@ -227,138 +176,34 @@ public class HomeController : Controller
             RequestId = requestId,
             HelperId = helperId,
             Status = HelpRequest.CompletedStatus,
-            UpdateText = "Request marked as completed."
+            UpdateText = "Request marked as completed.",
+            CreatedAt = DateTime.UtcNow
         });
 
         await _context.SaveChangesAsync();
         await transaction.CommitAsync();
         TempData["SuccessMessage"] = "The request was marked as completed.";
-        return RedirectToAction(nameof(Helper));
+        return RedirectToAction("Index", "CommunityHelper");
     }
 
     [Authorize]
-    public async Task<IActionResult> HelperFeedback()
+    public IActionResult HelperFeedback()
     {
-        if (!TryGetCurrentUserId(out int helperId))
-            return Challenge();
-
-        var feedbackQuery = _context.Feedback
-            .Where(feedback => feedback.ToUserId == helperId);
-        int ratingCount = await feedbackQuery.CountAsync();
-        double averageRating = ratingCount == 0
-            ? 0
-            : await feedbackQuery.AverageAsync(feedback => (double)feedback.Rating);
-
-        var feedback = await feedbackQuery
-            .OrderByDescending(item => item.CreatedAt)
-            .Select(item => new FeedbackViewModel
-            {
-                SeekerName = item.FromUser!.FullName,
-                RequestType = item.Request != null
-                    ? item.Request.RequestType
-                    : "Community support",
-                Rating = item.Rating,
-                Comment = item.Comment,
-                CreatedAt = item.CreatedAt
-            })
-            .Take(50)
-            .ToListAsync();
-
-        return View(new HelperFeedbackViewModel
-        {
-            RatingCount = ratingCount,
-            AverageRating = averageRating,
-            Feedback = feedback
-        });
+        return RedirectToAction("Feedback", "CommunityHelper");
     }
 
     [Authorize]
-    public async Task<IActionResult> SeekerRating()
+    public IActionResult SeekerRating()
     {
-        if (!TryGetCurrentUserId(out int seekerId))
-            return Challenge();
-
-        var model = new SeekerRatingViewModel
-        {
-            Requests = await _context.HelpRequests
-                .Where(request =>
-                    request.SeekerId == seekerId &&
-                    request.HelperId != null &&
-                    request.HelperId != seekerId &&
-                    request.Status == HelpRequest.CompletedStatus &&
-                    !_context.Feedback.Any(feedback =>
-                        feedback.RequestId == request.RequestId))
-                .OrderByDescending(request => request.RequestDate)
-                .Select(request => new RateableRequestViewModel
-                {
-                    RequestId = request.RequestId,
-                    RequestType = request.RequestType,
-                    HelperName = request.Helper!.FullName,
-                    CompletedAt = request.Updates
-                        .Where(update => update.Status == HelpRequest.CompletedStatus)
-                        .OrderByDescending(update => update.CreatedAt)
-                        .Select(update => (DateTime?)update.CreatedAt)
-                        .FirstOrDefault()
-                })
-                .ToListAsync()
-        };
-
-        return View(model);
+        return RedirectToAction("SeekerRating", "SafetySeeker");
     }
 
     [Authorize]
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> SubmitRating(SubmitFeedbackViewModel model)
+    public IActionResult SubmitRating(SubmitFeedbackViewModel model)
     {
-        if (!TryGetCurrentUserId(out int seekerId))
-            return Challenge();
-
-        if (!ModelState.IsValid)
-        {
-            TempData["ErrorMessage"] = "Choose a rating from 1 to 5 and keep your note under 500 characters.";
-            return RedirectToAction(nameof(SeekerRating));
-        }
-
-        var request = await _context.HelpRequests
-            .AsNoTracking()
-            .SingleOrDefaultAsync(item =>
-                item.RequestId == model.RequestId &&
-                item.SeekerId == seekerId &&
-                item.HelperId != null &&
-                item.HelperId != seekerId &&
-                item.Status == HelpRequest.CompletedStatus);
-
-        if (request == null)
-        {
-            return RedirectWithMessage(
-                nameof(SeekerRating),
-                "Only your completed requests can be rated.");
-        }
-
-        bool alreadyRated = await _context.Feedback
-            .AnyAsync(feedback => feedback.RequestId == request.RequestId);
-        if (alreadyRated)
-        {
-            return RedirectWithMessage(
-                nameof(SeekerRating),
-                "This request has already been rated.");
-        }
-
-        _context.Feedback.Add(new Feedback
-        {
-            RequestId = request.RequestId,
-            FromUserId = seekerId,
-            ToUserId = request.HelperId!.Value,
-            Rating = model.Rating,
-            Comment = string.IsNullOrWhiteSpace(model.Comment)
-                ? null
-                : model.Comment.Trim()
-        });
-
-        await _context.SaveChangesAsync();
-        TempData["SuccessMessage"] = "Thank you. Your rating was saved.";
-        return RedirectToAction(nameof(SeekerRating));
+        return RedirectToAction("SeekerRating", "SafetySeeker");
     }
 
     public IActionResult Privacy()

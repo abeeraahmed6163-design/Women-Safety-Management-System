@@ -6,6 +6,7 @@ using System.Text;
 using System.Text.Encodings.Web;
 using System.Security.Claims;
 
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Authentication;
@@ -335,7 +336,7 @@ namespace WomenSafetyWeb.Controllers
 
             await SignInUserAsync(verification.User);
 
-            return RedirectToAction("ChooseRole");
+            return RedirectAfterLogin(verification.User);
         }
 
         // LOGIN EMAIL LINK CONFIRMATION PAGE
@@ -380,7 +381,7 @@ namespace WomenSafetyWeb.Controllers
 
             await SignInUserAsync(verification.User);
 
-            return RedirectToAction("ChooseRole");
+            return RedirectAfterLogin(verification.User);
         }
 
         // SIGN IN USER
@@ -401,6 +402,11 @@ namespace WomenSafetyWeb.Controllers
                     user.Email)
             };
 
+            if (!string.IsNullOrWhiteSpace(user.Role))
+            {
+                claims.Add(new Claim(ClaimTypes.Role, user.Role));
+            }
+
             var identity = new ClaimsIdentity(
                 claims,
                 CookieAuthenticationDefaults.AuthenticationScheme);
@@ -412,10 +418,38 @@ namespace WomenSafetyWeb.Controllers
                 principal);
         }
 
+        [AllowAnonymous]
+        [HttpGet]
+        public IActionResult AccessDenied()
+        {
+            return View();
+        }
+
+        [Authorize]
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Logout()
+        {
+            await HttpContext.SignOutAsync(
+                CookieAuthenticationDefaults.AuthenticationScheme);
+
+            return RedirectToAction(nameof(Login));
+        }
+
         // ROLE SELECTION PAGE
         public IActionResult ChooseRole()
         {
-            return View();
+            return RedirectToAction("Index", "SafetySeeker");
+        }
+
+        private IActionResult RedirectAfterLogin(User user)
+        {
+            return string.Equals(
+                user.Role,
+                "Admin",
+                StringComparison.OrdinalIgnoreCase)
+                ? RedirectToAction("Index", "Admin")
+                : RedirectToAction("Index", "SafetySeeker");
         }
 
         // HASH OTP AND TOKEN
