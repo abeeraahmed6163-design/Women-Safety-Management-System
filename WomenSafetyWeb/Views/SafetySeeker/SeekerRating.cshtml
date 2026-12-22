@@ -2,6 +2,7 @@
 
 @{
     ViewData["Title"] = "Rate your helper";
+    Layout = "~/Views/Shared/_SeekerLayout.cshtml";
 }
 
 @section Styles {
@@ -10,7 +11,7 @@
 
 <main class="safeher-page rating-page">
     <div class="rating-topline">
-        <a class="back-link" asp-controller="Home" asp-action="Helper"><span aria-hidden="true">←</span> Back to Helper mode</a>
+        <a class="back-link" asp-controller="SafetySeeker" asp-action="Index"><span aria-hidden="true">←</span> Back to Seeker dashboard</a>
         <span class="mode-chip"><span aria-hidden="true">♡</span> Seeker mode</span>
     </div>
 
@@ -48,7 +49,7 @@
                 var helperInitial = string.IsNullOrWhiteSpace(request.HelperName)
                     ? "H"
                     : request.HelperName[..1].ToUpperInvariant();
-                <form asp-controller="Home" asp-action="SubmitRating" method="post" class="rating-entry" data-rating-form>
+                <form asp-controller="SafetySeeker" asp-action="SubmitRating" method="post" class="rating-entry" data-rating-form>
                     @Html.AntiForgeryToken()
                     <input type="hidden" name="RequestId" value="@request.RequestId" />
                     <p class="eyebrow">YOUR COMPLETED REQUEST</p>

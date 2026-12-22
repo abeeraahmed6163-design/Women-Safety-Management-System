@@ -1,0 +1,25 @@
+@{
+    ViewData["Title"] = "Feedback";
+    Layout = "~/Views/Shared/_SeekerLayout.cshtml";
+}
+
+<section class="card" id="feedback">
+      <h2>Feedback for your helper</h2>
+      <p class="sub" style="margin-bottom:14px">Tell us how your helper did. Your rating helps keep the community safe.</p>
+      <label for="fbHelper">Helper ID</label>
+      <select id="fbHelper"><option value="0">H-21 · Sana Malik</option><option value="1">H-08 · Hira Aslam</option></select>
+      <label id="rateLbl">Rating</label>
+      <div class="row" style="margin:0">
+        <div class="stars" id="stars" role="slider" tabindex="0" aria-labelledby="rateLbl" aria-valuemin="0.5" aria-valuemax="5" aria-valuenow="4.5" aria-valuetext="4.5 out of 5"><span class="fill" id="starFill">★★★★★</span>★★★★★</div>
+        <strong class="rnum"><span id="rNum">4.5</span> / 5</strong>
+      </div>
+      <label for="fbDesc">Description</label>
+      <textarea id="fbDesc" rows="3" placeholder="How was the help you received?"></textarea>
+      <div class="row"><button class="btn" id="sendFb">Send feedback</button></div>
+      <p class="sub" id="fbMsg" role="status"></p>
+      <div id="fbList"></div>
+    </section>
+
+@section Scripts {
+    <script src="~/js/seeker-feedback.js" asp-append-version="true"></script>
+}

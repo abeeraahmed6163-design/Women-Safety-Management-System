@@ -1,0 +1,16 @@
+@{
+    ViewData["Title"] = "Safety tips";
+    Layout = "~/Views/Shared/_SeekerLayout.cshtml";
+}
+
+<section class="card" id="tips">
+      <h2>Safety tips</h2>
+      <p class="sub" style="margin-bottom:12px">Pick your situation to see what to do. When you send an SOS, this changes to match it.</p>
+      <div class="chips" id="tipChips" role="group" aria-label="Choose your situation"></div>
+      <div id="tipBody"></div>
+      
+    </section>
+
+@section Scripts {
+    <script src="~/js/seeker-tips.js" asp-append-version="true"></script>
+}

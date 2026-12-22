@@ -1,0 +1,16 @@
+@{
+    ViewData["Title"] = "My requests";
+    Layout = "~/Views/Shared/_SeekerLayout.cshtml";
+}
+
+<section class="card" id="myreq">
+      <h2>My requests</h2>
+      <div class="scroll"><table>
+        <thead><tr><th>Request ID</th><th>Date</th><th>Type</th><th>Status</th><th>Action</th></tr></thead>
+        <tbody id="reqRows"></tbody>
+      </table></div>
+    </section>
+
+@section Scripts {
+    <script src="~/js/seeker-myrequests.js" asp-append-version="true"></script>
+}

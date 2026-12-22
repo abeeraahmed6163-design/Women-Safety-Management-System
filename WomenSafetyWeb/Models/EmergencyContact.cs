@@ -1,6 +1,4 @@
-
 using System.ComponentModel.DataAnnotations;
-
 namespace WomenSafetyWeb.Models
 {
     public class EmergencyContact

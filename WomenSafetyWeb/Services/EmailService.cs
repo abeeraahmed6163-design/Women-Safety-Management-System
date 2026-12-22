@@ -57,7 +57,10 @@ namespace WomenSafetyWeb.Services
                 HtmlBody = message
             }.ToMessageBody();
 
-            using var smtp = new SmtpClient();
+            using var smtp = new SmtpClient
+            {
+                Timeout = 15000
+            };
             var socketOptions = port == 465
                 ? MailKit.Security.SecureSocketOptions.SslOnConnect
                 : MailKit.Security.SecureSocketOptions.StartTls;

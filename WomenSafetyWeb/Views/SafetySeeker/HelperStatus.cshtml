@@ -1,0 +1,16 @@
+@{
+    ViewData["Title"] = "Helper status";
+    Layout = "~/Views/Shared/_SeekerLayout.cshtml";
+}
+
+<section class="card" id="helpers">
+      <h2>Helper status</h2>
+      <div class="scroll"><table>
+        <thead><tr><th>Helper ID</th><th>Name</th><th>Distance</th><th>Phone</th><th>Status</th></tr></thead>
+        <tbody id="helperRows"><tr><td colspan="5" class="empty">Helpers appear here once you send an alert.</td></tr></tbody>
+      </table></div>
+    </section>
+
+@section Scripts {
+    <script src="~/js/seeker-helpers.js" asp-append-version="true"></script>
+}

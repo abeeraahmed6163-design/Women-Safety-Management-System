@@ -1,0 +1,26 @@
+@{
+    ViewData["Title"] = "Profile";
+    Layout = "~/Views/Shared/_SeekerLayout.cshtml";
+}
+
+<section class="card" id="profile">
+      <h2>Profile</h2>
+      <div class="cform">
+        <div><label for="pName">Name</label><input id="pName" value="Ayesha"></div>
+        <div><label for="pPhone">Phone</label><input id="pPhone" value="0300 1112233" inputmode="tel"></div>
+        <div><label for="pCity">City</label><input id="pCity" value="Lahore"></div>
+        <div><label for="pGender">Gender</label><select id="pGender"><option>Female</option><option>Male</option></select></div>
+        <div><label for="pEmail">Email</label><input id="pEmail" type="email" value="ayesha@@example.com" autocomplete="email"></div>
+        <div><label for="pPass">Password</label><input id="pPass" type="password" value="••••••••" disabled aria-label="Password (hidden)"></div>
+        <button class="btn" id="editP">Edit profile</button>
+        <button class="btn" id="saveP" hidden>Save profile</button>
+        <button class="btn ghost" id="cancelP" hidden>Cancel</button>
+      </div>
+      <p class="sub" id="pMsg" role="status"></p>
+      <h2 style="margin-top:20px">Emergency contacts</h2>
+      <div id="pContacts"></div>
+    </section>
+
+@section Scripts {
+    <script src="~/js/seeker-profile.js" asp-append-version="true"></script>
+}

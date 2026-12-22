@@ -1,0 +1,20 @@
+@{
+    ViewData["Title"] = "Emergency contacts";
+    Layout = "~/Views/Shared/_SeekerLayout.cshtml";
+}
+
+<section class="card" id="contacts">
+      <h2>Emergency contacts</h2>
+      <p class="sub" style="margin-bottom:14px">These people get your SOS alert with your location.</p>
+      <div class="cform">
+        <div><label for="cName">Name</label><input id="cName" placeholder="Full name"></div>
+        <div><label for="cPhone">Phone</label><input id="cPhone" placeholder="03xx xxxxxxx" inputmode="tel"></div>
+        <div><label for="cRel">Relation</label><select id="cRel"><option>Mother</option><option>Father</option><option>Sister</option><option>Brother</option><option>Friend</option></select></div>
+        <button class="btn" id="addC">Add contact</button>
+      </div>
+      <div id="cList"></div>
+    </section>
+
+@section Scripts {
+    <script src="~/js/seeker-contacts.js" asp-append-version="true"></script>
+}
