@@ -16,7 +16,7 @@ namespace WomenSafetyWeb.Controllers
             _context = context;
         }
 
-        [Authorize]
+        
         public IActionResult Index() => View();
         public IActionResult MyRequests() => View();
         public IActionResult HelperStatus() => View();
