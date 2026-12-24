@@ -1,7 +1,11 @@
 
+@model List<WomenSafetyWeb.Models.AdminApplicationViewModel>
+
 @{
     Layout = null;
     ViewData["Title"] = "Helper Applications";
+
+    var applications = Model ?? new List<WomenSafetyWeb.Models.AdminApplicationViewModel>();
 }
 
 <!DOCTYPE html>
@@ -13,13 +17,8 @@
     <link rel="stylesheet" href="/css/admin-dashboard.css">
 
     <style>
-        .applications-content {
-            padding: 30px;
-        }
-
-        .page-heading {
-            margin-bottom: 25px;
-        }
+        .applications-content { padding: 30px; }
+        .page-heading { margin-bottom: 25px; }
 
         .page-heading h1 {
             font-family: Georgia, serif;
@@ -28,9 +27,7 @@
             margin-bottom: 8px;
         }
 
-        .page-heading p {
-            color: var(--safeher-muted);
-        }
+        .page-heading p { color: var(--safeher-muted); }
 
         .applications-card {
             background: var(--safeher-white);
@@ -50,7 +47,7 @@
         .applications-table {
             width: 100%;
             border-collapse: collapse;
-            min-width: 650px;
+            min-width: 750px;
         }
 
         .applications-table th,
@@ -66,11 +63,10 @@
             font-weight: 600;
         }
 
-        .applications-table td {
-            color: var(--safeher-ink);
-        }
+        .applications-table td { color: var(--safeher-ink); }
 
         .status {
+            display: inline-block;
             padding: 6px 12px;
             border-radius: 20px;
             font-size: 12px;
@@ -97,9 +93,9 @@
             color: #8B536C;
         }
 
-        .action-btn:hover {
-            opacity: 0.8;
-        }
+        .action-btn:hover { opacity: 0.8; }
+
+        .action-form { display: inline-block; }
 
         .empty-message {
             text-align: center;
@@ -108,169 +104,153 @@
         }
 
         @@media(max-width: 700px) {
-            .applications-content {
-                padding: 20px 12px;
-            }
+            .applications-content { padding: 20px 12px; }
         }
     </style>
 </head>
 
 <body>
-    <div class="admin-layout">
+<div class="admin-layout">
 
-        <aside class="admin-sidebar">
-            <a href="/Admin" class="safeher-brand">
-                <span class="safeher-brand-mark">S</span>
-                <span>SafeHer</span>
+    <aside class="admin-sidebar">
+        <a href="/Admin" class="safeher-brand">
+            <span class="safeher-brand-mark">S</span>
+            <span>SafeHer</span>
+        </a>
+
+        <p class="sidebar-heading">ADMIN PANEL</p>
+
+        <nav class="sidebar-nav">
+            <a href="/Admin" class="sidebar-link">
+                <span class="nav-icon">⌂</span> Dashboard
             </a>
 
-            <p class="sidebar-heading">ADMIN PANEL</p>
+            <a href="/Admin/Applications" class="sidebar-link active">
+                <span class="nav-icon">♧</span> Applications
+            </a>
 
-            <nav class="sidebar-nav">
-                <a href="/Admin" class="sidebar-link">
-                    <span class="nav-icon">⌂</span> Dashboard
-                </a>
-                
-                <a href="/Admin/Applications" class="sidebar-link active">
-                    <span class="nav-icon">♧</span> Applications
-                </a>
-                <a href="/Admin/Users" class="sidebar-link">
-                    <span class="nav-icon">♙</span> Users
-                </a>
-                <a href="/Admin/Requests" class="sidebar-link">
-                    <span class="nav-icon">▤</span> Safety Requests
-                </a>
-                <a href="/Admin/Reports" class="sidebar-link">
-                    <span class="nav-icon">▥</span> Reports
-                </a>
-            </nav>
+            <a href="/Admin/Users" class="sidebar-link">
+                <span class="nav-icon">♙</span> Users
+            </a>
 
-            <div class="sidebar-note">
-                <strong>SafeHer Admin</strong>
-                <p>Helping create a safer community.</p>
+            <a href="/Admin/Requests" class="sidebar-link">
+                <span class="nav-icon">▤</span> Safety Requests
+            </a>
+
+            <a href="/Admin/Reports" class="sidebar-link">
+                <span class="nav-icon">▥</span> Reports
+            </a>
+        </nav>
+
+        <div class="sidebar-note">
+            <strong>SafeHer Admin</strong>
+            <p>Helping create a safer community.</p>
+        </div>
+
+        <a href="/Home/Index" class="sidebar-logout">Logout</a>
+    </aside>
+
+    <main class="admin-main">
+
+        <header class="admin-topbar">
+            <div>
+                <span class="topbar-label">ADMINISTRATION</span>
+                <p class="topbar-subtitle">Manage helper applications</p>
             </div>
 
-            <a href="/Home/Index" class="sidebar-logout">Logout</a>
-        </aside>
+            <div class="admin-profile">
+                <div class="admin-avatar">A</div>
+                <span>Administrator</span>
+            </div>
+        </header>
 
-        <main class="admin-main">
+        <section class="applications-content">
 
-            <header class="admin-topbar">
-                <div>
-                    <span class="topbar-label">ADMINISTRATION</span>
-                    <p class="topbar-subtitle">Manage helper applications</p>
-                </div>
+            <div class="page-heading">
+                <p class="eyebrow">COMMUNITY MANAGEMENT</p>
+                <h1>Helper Applications</h1>
+                <p>Review and manage people who have applied to become SafeHer helpers.</p>
+            </div>
 
-                <div class="admin-profile">
-                    <div class="admin-avatar">A</div>
-                    <span>Administrator</span>
-                </div>
-            </header>
+            <div class="applications-card">
+                <h2>All Applications</h2>
 
-            <section class="applications-content">
+                <table class="applications-table">
+                    <thead>
+                        <tr>
+                            <th>Applicant</th>
+                            <th>Email</th>
+                            <th>Phone</th>
+                            <th>Applied Date</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
 
-                <div class="page-heading">
-                    <p class="eyebrow">COMMUNITY MANAGEMENT</p>
-                    <h1>Helper Applications</h1>
-                    <p>Review and manage people who have applied to become SafeHer helpers.</p>
-                </div>
-
-                <div class="applications-card">
-                    <h2>All Applications</h2>
-
-                    <table class="applications-table">
-                        <thead>
+                    <tbody>
+                    @if (applications.Any())
+                    {
+                        @foreach (var app in applications)
+                        {
                             <tr>
-                                <th>Applicant</th>
-                                <th>Email</th>
-                                <th>Phone</th>
-                                <th>Applied Date</th>
-                                <th>Status</th>
-                                <th>Actions</th>
+                                <td>@app.ApplicantName</td>
+                                <td>@app.Email</td>
+                                <td>@app.PhoneNumber</td>
+                                <td>@app.AppliedDate.ToString("dd MMM yyyy")</td>
+                                <td>
+                                    <span class="status">@app.Status</span>
+                                </td>
+                                <td>
+                                    @if (app.Status == "Pending")
+                                    {
+                                        <form class="action-form"
+                                              method="post"
+                                              action="/Admin/ApproveApplication">
+                                            @Html.AntiForgeryToken()
+                                            <input type="hidden"
+                                                   name="applicationId"
+                                                   value="@app.ApplicationId" />
+                                            <button type="submit"
+                                                    class="action-btn approve-btn">
+                                                Approve
+                                            </button>
+                                        </form>
+
+                                        <form class="action-form"
+                                              method="post"
+                                              action="/Admin/RejectApplication">
+                                            @Html.AntiForgeryToken()
+                                            <input type="hidden"
+                                                   name="applicationId"
+                                                   value="@app.ApplicationId" />
+                                            <button type="submit"
+                                                    class="action-btn reject-btn">
+                                                Reject
+                                            </button>
+                                        </form>
+                                    }
+                                    else
+                                    {
+                                        <span>Completed</span>
+                                    }
+                                </td>
                             </tr>
-                        </thead>
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="6" class="empty-message">
+                                No helper applications available in the database.
+                            </td>
+                        </tr>
+                    }
+                    </tbody>
+                </table>
+            </div>
 
-                        <tbody id="applicationsList"></tbody>
-                    </table>
-
-                    <p id="emptyMessage" class="empty-message" style="display:none;">
-                        No applications available.
-                    </p>
-                </div>
-
-            </section>
-        </main>
-    </div>
-
-    <script>
-        let applications = [
-            {
-                name: "Ayesha Khan",
-                email: "ayesha@example.com",
-                phone: "03001234567",
-                date: "12 Dec 2026",
-                status: "Pending"
-            },
-            {
-                name: "Sara Ahmed",
-                email: "sara@example.com",
-                phone: "03111234567",
-                date: "11 Dec 2026",
-                status: "Pending"
-            },
-            {
-                name: "Fatima Ali",
-                email: "fatima@example.com",
-                phone: "03221234567",
-                date: "10 Dec 2026",
-                status: "Pending"
-            }
-        ];
-
-        function displayApplications() {
-            const list = document.getElementById("applicationsList");
-            const emptyMessage = document.getElementById("emptyMessage");
-
-            list.innerHTML = "";
-
-            if (applications.length === 0) {
-                emptyMessage.style.display = "block";
-                return;
-            }
-
-            emptyMessage.style.display = "none";
-
-            applications.forEach((app, index) => {
-                list.innerHTML += `
-                    <tr>
-                        <td>${app.name}</td>
-                        <td>${app.email}</td>
-                        <td>${app.phone}</td>
-                        <td>${app.date}</td>
-                        <td><span class="status">${app.status}</span></td>
-                        <td>
-                            ${app.status === "Pending" ? `
-                                <button class="action-btn approve-btn"
-                                    onclick="updateStatus(${index}, 'Approved')">
-                                    Approve
-                                </button>
-                                <button class="action-btn reject-btn"
-                                    onclick="updateStatus(${index}, 'Rejected')">
-                                    Reject
-                                </button>
-                            ` : "Completed"}
-                        </td>
-                    </tr>
-                `;
-            });
-        }
-
-        function updateStatus(index, newStatus) {
-            applications[index].status = newStatus;
-            displayApplications();
-        }
-
-        displayApplications();
-    </script>
+        </section>
+    </main>
+</div>
 </body>
 </html>

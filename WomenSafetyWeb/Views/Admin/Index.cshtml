@@ -2,6 +2,11 @@
 @{
     ViewData["Title"] = "Admin Dashboard";
     Layout = null;
+
+    int totalUsers = ViewBag.TotalUsers ?? 0;
+    int pendingApplications = ViewBag.PendingApplications ?? 0;
+    int totalRequests = ViewBag.TotalRequests ?? 0;
+    int totalReports = ViewBag.TotalReports ?? 0;
 }
 
 <!DOCTYPE html>
@@ -10,15 +15,12 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>SafeHer | Admin Dashboard</title>
-
     <link rel="stylesheet" href="~/css/admin-dashboard.css" />
 </head>
 
 <body>
-
     <div class="admin-layout">
 
-        <!-- SIDEBAR -->
         <aside class="admin-sidebar">
 
             <a href="/Admin" class="safeher-brand">
@@ -70,11 +72,8 @@
 
         </aside>
 
-
-        <!-- MAIN CONTENT -->
         <main class="admin-main">
 
-            <!-- TOP BAR -->
             <header class="admin-topbar">
 
                 <div>
@@ -92,8 +91,6 @@
 
             </header>
 
-
-            <!-- PAGE INTRODUCTION -->
             <section class="welcome-section">
 
                 <div>
@@ -110,8 +107,6 @@
 
             </section>
 
-
-            <!-- OVERVIEW CARDS -->
             <section class="stats-grid">
 
                 <article class="stat-card">
@@ -119,7 +114,7 @@
                         <span class="stat-label">TOTAL USERS</span>
                         <span class="stat-icon">♙</span>
                     </div>
-                    <h2>248</h2>
+                    <h2>@totalUsers</h2>
                     <p>Registered community members</p>
                 </article>
 
@@ -128,7 +123,7 @@
                         <span class="stat-label">PENDING APPLICATIONS</span>
                         <span class="stat-icon">♧</span>
                     </div>
-                    <h2>08</h2>
+                    <h2>@pendingApplications</h2>
                     <p>Helper applications awaiting review</p>
                 </article>
 
@@ -137,26 +132,23 @@
                         <span class="stat-label">SAFETY REQUESTS</span>
                         <span class="stat-icon">♡</span>
                     </div>
-                    <h2>12</h2>
-                    <p>Requests requiring attention</p>
+                    <h2>@totalRequests</h2>
+                    <p>Total submitted safety requests</p>
                 </article>
 
                 <article class="stat-card">
                     <div class="stat-top">
-                        <span class="stat-label">PUBLISHED TIPS</span>
-                        <span class="stat-icon">✿</span>
+                        <span class="stat-label">TOTAL REPORTS</span>
+                        <span class="stat-icon">▤</span>
                     </div>
-                    <h2>36</h2>
-                    <p>Safety tips available to users</p>
+                    <h2>@totalReports</h2>
+                    <p>Reports submitted by community members</p>
                 </article>
 
             </section>
 
-
-            <!-- DASHBOARD CONTENT -->
             <section class="dashboard-content">
 
-                <!-- QUICK ACTIONS -->
                 <div class="content-panel">
 
                     <div class="panel-heading">
@@ -195,23 +187,26 @@
                             <span class="action-arrow">→</span>
                         </a>
 
+                        <a href="/Admin/Reports" class="action-card">
+                            <span class="action-icon">▤</span>
+                            <div>
+                                <h3>Manage Reports</h3>
+                                <p>Review and update submitted reports.</p>
+                            </div>
+                            <span class="action-arrow">→</span>
+                        </a>
+
                     </div>
 
                 </div>
 
-
-                <!-- RECENT ACTIVITY -->
                 <div class="content-panel activity-panel">
 
                     <div class="panel-heading">
                         <div>
-                            <p class="section-kicker">PLATFORM UPDATES</p>
-                            <h2>Recent Activity</h2>
+                            <p class="section-kicker">PLATFORM MANAGEMENT</p>
+                            <h2>Admin Overview</h2>
                         </div>
-
-                        <a href="/Admin/Reports" class="view-all-link">
-                            View Reports →
-                        </a>
                     </div>
 
                     <div class="activity-list">
@@ -219,28 +214,28 @@
                         <div class="activity-item">
                             <span class="activity-dot mauve-dot"></span>
                             <div class="activity-details">
-                                <strong>New helper application received</strong>
-                                <p>A new application is waiting for admin review.</p>
+                                <strong>Helper Applications</strong>
+                                <p>@pendingApplications application(s) awaiting review.</p>
                             </div>
-                            <span class="activity-time">Pending</span>
+                            <a href="/Admin/Applications" class="activity-time">View</a>
                         </div>
 
                         <div class="activity-item">
                             <span class="activity-dot rose-dot"></span>
                             <div class="activity-details">
-                                <strong>Safety request submitted</strong>
-                                <p>A user has submitted a new safety request.</p>
+                                <strong>Safety Requests</strong>
+                                <p>@totalRequests request(s) recorded in the system.</p>
                             </div>
-                            <span class="activity-time">New</span>
+                            <a href="/Admin/Requests" class="activity-time">View</a>
                         </div>
 
                         <div class="activity-item">
                             <span class="activity-dot green-dot"></span>
                             <div class="activity-details">
-                                <strong>Safety tips section</strong>
-                                <p>Published tips are available for community members.</p>
+                                <strong>Community Reports</strong>
+                                <p>@totalReports report(s) recorded in the system.</p>
                             </div>
-                            <span class="activity-time">Updated</span>
+                            <a href="/Admin/Reports" class="activity-time">View</a>
                         </div>
 
                     </div>
@@ -249,8 +244,6 @@
 
             </section>
 
-
-            <!-- FOOTER -->
             <footer class="admin-footer">
                 <p>© 2026 SafeHer. A safer community through care and support.</p>
                 <span>Made with care ♡</span>
@@ -259,6 +252,5 @@
         </main>
 
     </div>
-
 </body>
 </html>

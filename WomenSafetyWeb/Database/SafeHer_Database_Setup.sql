@@ -88,7 +88,7 @@ BEGIN
         RequestId INT NOT NULL,
         HelperId INT NOT NULL,
         Status NVARCHAR(30) NOT NULL,
-        UpdateText NVARCHAR(500) NOT NULL,
+        [UpdateText] NVARCHAR(500) NOT NULL,
         CreatedAt DATETIME2 NOT NULL DEFAULT GETUTCDATE(),
 
         CONSTRAINT FK_RequestUpdates_HelpRequests

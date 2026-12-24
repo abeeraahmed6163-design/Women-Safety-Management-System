@@ -1,249 +1,251 @@
 
-using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+using WomenSafetyWeb.Data;
 using WomenSafetyWeb.Models;
 using System;
-using System.Collections.Generic;
 using System.Linq;
+using System.Threading.Tasks;
 
 namespace WomenSafetyWeb.Controllers
 {
-    [Authorize(Roles = "Admin")]
     public class AdminController : Controller
     {
-        private static List<AdminUserViewModel> users = new List<AdminUserViewModel>
-        {
-            new AdminUserViewModel
-            {
-                UserId = 1,
-                FullName = "Ayesha Khan",
-                Email = "ayesha@example.com",
-                PhoneNumber = "03001234567",
-                IsBlocked = false
-            },
-            new AdminUserViewModel
-            {
-                UserId = 2,
-                FullName = "Sara Ahmed",
-                Email = "sara@example.com",
-                PhoneNumber = "03111234567",
-                IsBlocked = false
-            },
-            new AdminUserViewModel
-            {
-                UserId = 3,
-                FullName = "Fatima Ali",
-                Email = "fatima@example.com",
-                PhoneNumber = "03221234567",
-                IsBlocked = true
-            },
-            new AdminUserViewModel
-            {
-                UserId = 4,
-                FullName = "Zainab Noor",
-                Email = "zainab@example.com",
-                PhoneNumber = "03331234567",
-                IsBlocked = false
-            }
-        };
+        private readonly ApplicationDbContext _context;
 
-        private static List<HelpRequest> requests = new List<HelpRequest>
+        public AdminController(ApplicationDbContext context)
         {
-            new HelpRequest
-            {
-                RequestId = 1,
-                SeekerId = 1,
-                Seeker = new User
-                {
-                    UserId = 1,
-                    FullName = "Ayesha Khan",
-                    PhoneNumber = "03001234567",
-                    Address = "Johar Town, Lahore"
-                },
-                RequestType = "Travel Assistance",
-                Description = "Requesting assistance while travelling.",
-                RequestDate = DateTime.UtcNow.AddDays(-8),
-                Status = HelpRequest.PendingStatus
-            },
-            new HelpRequest
-            {
-                RequestId = 2,
-                SeekerId = 2,
-                Seeker = new User
-                {
-                    UserId = 2,
-                    FullName = "Sara Ahmed",
-                    PhoneNumber = "03111234567",
-                    Address = "Gulberg, Lahore"
-                },
-                RequestType = "Safety Concern",
-                Description = "Reporting an unsafe situation near her workplace.",
-                RequestDate = DateTime.UtcNow.AddDays(-7),
-                Status = HelpRequest.InProgressStatus
-            },
-            new HelpRequest
-            {
-                RequestId = 3,
-                SeekerId = 3,
-                Seeker = new User
-                {
-                    UserId = 3,
-                    FullName = "Zainab Noor",
-                    PhoneNumber = "03331234567",
-                    Address = "Model Town, Lahore"
-                },
-                RequestType = "Follow-up Assistance",
-                Description = "Request for follow-up assistance.",
-                RequestDate = DateTime.UtcNow.AddDays(-6),
-                Status = HelpRequest.CompletedStatus
-            },
-            new HelpRequest
-            {
-                RequestId = 4,
-                SeekerId = 4,
-                Seeker = new User
-                {
-                    UserId = 4,
-                    FullName = "Fatima Ali",
-                    PhoneNumber = "03221234567",
-                    Address = "DHA, Lahore"
-                },
-                RequestType = "Safety Concern",
-                Description = "Reporting a safety concern in her area.",
-                RequestDate = DateTime.UtcNow.AddDays(-5),
-                Status = HelpRequest.PendingStatus
-            }
-        };
+            _context = context;
+        }
 
-        private static List<AdminApplicationViewModel> applications =
-            new List<AdminApplicationViewModel>
+        // ADMIN DASHBOARD
+        public async Task<IActionResult> Index()
         {
-            new AdminApplicationViewModel
-            {
-                ApplicationId = 1,
-                ApplicantName = "Ayesha Khan",
-                Email = "ayesha@example.com",
-                PhoneNumber = "03001234567",
-                AppliedDate = new DateTime(2026, 12, 12),
-                Status = "Pending"
-            },
-            new AdminApplicationViewModel
-            {
-                ApplicationId = 2,
-                ApplicantName = "Sara Ahmed",
-                Email = "sara@example.com",
-                PhoneNumber = "03111234567",
-                AppliedDate = new DateTime(2026, 12, 11),
-                Status = "Pending"
-            },
-            new AdminApplicationViewModel
-            {
-                ApplicationId = 3,
-                ApplicantName = "Fatima Ali",
-                Email = "fatima@example.com",
-                PhoneNumber = "03221234567",
-                AppliedDate = new DateTime(2026, 12, 10),
-                Status = "Pending"
-            }
-        };
+            ViewBag.TotalUsers = await _context.Users.CountAsync();
 
-        public IActionResult Index()
-        {
+            ViewBag.TotalRequests =
+                await _context.HelpRequests.CountAsync();
+
+            ViewBag.PendingApplications =
+                await _context.HelperApplications.CountAsync(
+                    a => a.Status == "Pending");
+
+            ViewBag.TotalReports =
+                await _context.Reports.CountAsync();
+
             return View();
         }
 
-        public IActionResult Applications()
+        // HELPER APPLICATIONS
+        public async Task<IActionResult> Applications()
         {
-            return View("~/Views/Admin/Applications.cshtml", applications);
+            var applications = await _context.HelperApplications
+                .Include(a => a.User)
+                .OrderByDescending(a => a.AppliedDate)
+                .Select(a => new AdminApplicationViewModel
+                {
+                    ApplicationId = a.ApplicationId,
+                    ApplicantName = a.User != null
+                        ? a.User.FullName : "Unknown",
+                    Email = a.User != null
+                        ? a.User.Email : "",
+                    PhoneNumber = a.User != null
+                        ? a.User.PhoneNumber : "",
+                    AppliedDate = a.AppliedDate,
+                    Status = a.Status
+                })
+                .ToListAsync();
+
+            return View("~/Views/Admin/Applications.cshtml",
+                applications);
         }
 
-        public IActionResult Users()
+        // USERS
+        public async Task<IActionResult> Users()
         {
+            var users = await _context.Users
+                .OrderBy(u => u.FullName)
+                .Select(u => new AdminUserViewModel
+                {
+                    UserId = u.UserId,
+                    FullName = u.FullName,
+                    Email = u.Email,
+                    PhoneNumber = u.PhoneNumber,
+                    IsBlocked = u.IsBlocked
+                })
+                .ToListAsync();
+
             return View(users);
         }
 
+        // HELP REQUESTS
         [HttpGet("/Admin/Requests")]
-        public IActionResult Requests()
+        public async Task<IActionResult> Requests()
         {
-            return View("~/Views/Admin/Requests.cshtml", requests);
+            var requests = await _context.HelpRequests
+                .Include(r => r.Seeker)
+                .Include(r => r.Helper)
+                .OrderByDescending(r => r.RequestDate)
+                .ToListAsync();
+
+            return View("~/Views/Admin/Requests.cshtml",
+                requests);
         }
 
+        // REPORTS
         [HttpGet("/Admin/Reports")]
-        public IActionResult Reports()
+        public async Task<IActionResult> Reports()
         {
-            return View("~/Views/Admin/Reports.cshtml");
+            var reports = await _context.Reports
+                .Include(r => r.Reporter)
+                .OrderByDescending(r => r.ReportDate)
+                .ToListAsync();
+
+            return View("~/Views/Admin/Reports.cshtml",
+                reports);
         }
 
+        // BLOCK USER
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public IActionResult BlockUser(int userId)
+        public async Task<IActionResult> BlockUser(int userId)
         {
-            var user = users.FirstOrDefault(u => u.UserId == userId);
+            var user = await _context.Users.FindAsync(userId);
 
             if (user != null)
-                user.IsBlocked = true;
-
-            return RedirectToAction("Users");
-        }
-
-        [HttpPost]
-        [ValidateAntiForgeryToken]
-        public IActionResult UnblockUser(int userId)
-        {
-            var user = users.FirstOrDefault(u => u.UserId == userId);
-
-            if (user != null)
-                user.IsBlocked = false;
-
-            return RedirectToAction("Users");
-        }
-
-        [HttpPost]
-        [ValidateAntiForgeryToken]
-        public IActionResult UpdateRequestStatus(int requestId, string status)
-        {
-            var request = requests.FirstOrDefault(r => r.RequestId == requestId);
-
-            if (request != null &&
-                (status == HelpRequest.PendingStatus ||
-                 status == HelpRequest.AcceptedStatus ||
-                 status == HelpRequest.InProgressStatus ||
-                 status == HelpRequest.CompletedStatus))
             {
-                request.Status = status;
+                user.IsBlocked = true;
+                await _context.SaveChangesAsync();
             }
 
-            return RedirectToAction("Requests");
+            return RedirectToAction(nameof(Users));
         }
 
+        // UNBLOCK USER
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public IActionResult ApproveApplication(int applicationId)
+        public async Task<IActionResult> UnblockUser(int userId)
         {
-            var application = applications.FirstOrDefault(
-                a => a.ApplicationId == applicationId);
+            var user = await _context.Users.FindAsync(userId);
 
-            if (application != null && application.Status == "Pending")
+            if (user != null)
+            {
+                user.IsBlocked = false;
+                await _context.SaveChangesAsync();
+            }
+
+            return RedirectToAction(nameof(Users));
+        }
+
+        // UPDATE HELP REQUEST STATUS
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> UpdateRequestStatus(
+            int requestId, string status)
+        {
+            var validStatuses = new[]
+            {
+                HelpRequest.PendingStatus,
+                HelpRequest.AcceptedStatus,
+                HelpRequest.InProgressStatus,
+                HelpRequest.CompletedStatus
+            };
+
+            if (validStatuses.Contains(status))
+            {
+                var request =
+                    await _context.HelpRequests.FindAsync(requestId);
+
+                if (request != null)
+                {
+                    request.Status = status;
+                    await _context.SaveChangesAsync();
+                }
+            }
+
+            return RedirectToAction(nameof(Requests));
+        }
+
+        // APPROVE HELPER APPLICATION
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> ApproveApplication(
+            int applicationId)
+        {
+            var application = await _context.HelperApplications
+                .Include(a => a.User)
+                .FirstOrDefaultAsync(
+                    a => a.ApplicationId == applicationId);
+
+            if (application != null &&
+                application.Status == "Pending")
+            {
                 application.Status = "Approved";
+                application.ReviewedAt = DateTime.Now;
 
-            return RedirectToAction("Applications");
+                if (application.User != null)
+                {
+                    application.User.Role = "Helper";
+                }
+
+                await _context.SaveChangesAsync();
+            }
+
+            return RedirectToAction(nameof(Applications));
         }
 
+        // REJECT HELPER APPLICATION
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public IActionResult RejectApplication(int applicationId)
+        public async Task<IActionResult> RejectApplication(
+            int applicationId)
         {
-            var application = applications.FirstOrDefault(
-                a => a.ApplicationId == applicationId);
+            var application =
+                await _context.HelperApplications
+                    .FirstOrDefaultAsync(
+                        a => a.ApplicationId == applicationId);
 
-            if (application != null && application.Status == "Pending")
+            if (application != null &&
+                application.Status == "Pending")
+            {
                 application.Status = "Rejected";
+                application.ReviewedAt = DateTime.Now;
 
-            return RedirectToAction("Applications");
+                await _context.SaveChangesAsync();
+            }
+
+            return RedirectToAction(nameof(Applications));
+        }
+
+        // UPDATE REPORT STATUS
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> UpdateReportStatus(
+            int reportId, string status)
+        {
+            var validStatuses = new[]
+            {
+                "Pending",
+                "Under Review",
+                "Resolved"
+            };
+
+            if (!validStatuses.Contains(status))
+            {
+                return RedirectToAction(nameof(Reports));
+            }
+
+            var report = await _context.Reports.FindAsync(reportId);
+
+            if (report != null)
+            {
+                report.Status = status;
+                report.ReviewedAt = DateTime.Now;
+
+                await _context.SaveChangesAsync();
+            }
+
+            return RedirectToAction(nameof(Reports));
         }
     }
 }
-
-
-
-

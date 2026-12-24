@@ -1,7 +1,13 @@
 
+@model List<WomenSafetyWeb.Models.Report>
+
 @{
     Layout = null;
     ViewData["Title"] = "Reports";
+
+    var reports = Model ?? new List<WomenSafetyWeb.Models.Report>();
+    var pendingCount = reports.Count(r => r.Status == "Pending");
+    var resolvedCount = reports.Count(r => r.Status == "Resolved");
 }
 
 <!DOCTYPE html>
@@ -10,28 +16,18 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Reports | SafeHer Admin</title>
-
     <link rel="stylesheet" href="/css/admin-dashboard.css">
 
     <style>
-        .reports-content {
-            padding: 30px;
-        }
-
-        .page-heading {
-            margin-bottom: 25px;
-        }
-
+        .reports-content { padding: 30px; }
+        .page-heading { margin-bottom: 25px; }
         .page-heading h1 {
             font-family: Georgia, serif;
             color: var(--safeher-ink);
             font-size: 30px;
             margin-bottom: 8px;
         }
-
-        .page-heading p {
-            color: var(--safeher-muted);
-        }
+        .page-heading p { color: var(--safeher-muted); }
 
         .report-summary {
             display: grid;
@@ -40,7 +36,7 @@
             margin-bottom: 25px;
         }
 
-        .summary-card {
+        .summary-card, .reports-card {
             background: var(--safeher-white);
             border: 1px solid var(--safeher-border);
             border-radius: 12px;
@@ -59,13 +55,7 @@
             font-size: 27px;
         }
 
-        .reports-card {
-            background: var(--safeher-white);
-            border: 1px solid var(--safeher-border);
-            border-radius: 14px;
-            padding: 24px;
-            overflow-x: auto;
-        }
+        .reports-card { overflow-x: auto; }
 
         .reports-card h2 {
             font-family: Georgia, serif;
@@ -77,24 +67,21 @@
         .reports-table {
             width: 100%;
             border-collapse: collapse;
-            min-width: 900px;
+            min-width: 950px;
         }
 
-        .reports-table th,
-        .reports-table td {
-            padding: 15px 12px;
+        .reports-table th, .reports-table td {
+            padding: 14px 12px;
             text-align: left;
             border-bottom: 1px solid var(--safeher-border);
             font-size: 13px;
+            color: var(--safeher-ink);
+            vertical-align: top;
         }
 
         .reports-table th {
             color: var(--safeher-muted);
             font-weight: 600;
-        }
-
-        .reports-table td {
-            color: var(--safeher-ink);
         }
 
         .report-status {
@@ -105,20 +92,9 @@
             white-space: nowrap;
         }
 
-        .pending {
-            background: #FFF2D9;
-            color: #98712D;
-        }
-
-        .under-review {
-            background: #E8EAF5;
-            color: #555F91;
-        }
-
-        .resolved {
-            background: #E5F0E9;
-            color: #47745A;
-        }
+        .pending { background: #FFF2D9; color: #98712D; }
+        .under-review { background: #E8EAF5; color: #555F91; }
+        .resolved { background: #E5F0E9; color: #47745A; }
 
         .status-select {
             padding: 8px;
@@ -126,8 +102,17 @@
             border-radius: 7px;
             background: var(--safeher-white);
             color: var(--safeher-ink);
-            cursor: pointer;
             font-size: 12px;
+        }
+
+        .update-button {
+            margin-top: 7px;
+            padding: 7px 12px;
+            border: none;
+            border-radius: 6px;
+            background: #B58DAF;
+            color: white;
+            cursor: pointer;
         }
 
         .empty-message {
@@ -137,277 +122,168 @@
         }
 
         @@media(max-width: 850px) {
-            .report-summary {
-                grid-template-columns: 1fr;
-            }
+            .report-summary { grid-template-columns: 1fr; }
         }
 
         @@media(max-width: 700px) {
-            .reports-content {
-                padding: 20px 12px;
-            }
+            .reports-content { padding: 20px 12px; }
         }
     </style>
 </head>
 
 <body>
+<div class="admin-layout">
 
-    <div class="admin-layout">
+    <aside class="admin-sidebar">
+        <a href="/Admin" class="safeher-brand">
+            <span class="safeher-brand-mark">S</span>
+            <span>SafeHer</span>
+        </a>
 
-        <aside class="admin-sidebar">
+        <p class="sidebar-heading">ADMIN PANEL</p>
 
-            <a href="/Admin" class="safeher-brand">
-                <span class="safeher-brand-mark">S</span>
-                <span>SafeHer</span>
+        <nav class="sidebar-nav">
+            <a href="/Admin" class="sidebar-link">
+                <span class="nav-icon">⌂</span> Dashboard
             </a>
+            <a href="/Admin/Applications" class="sidebar-link">
+                <span class="nav-icon">♧</span> Applications
+            </a>
+            <a href="/Admin/Users" class="sidebar-link">
+                <span class="nav-icon">♙</span> Users
+            </a>
+            <a href="/Admin/Requests" class="sidebar-link">
+                <span class="nav-icon">▤</span> Safety Requests
+            </a>
+            <a href="/Admin/Reports" class="sidebar-link active">
+                <span class="nav-icon">▥</span> Reports
+            </a>
+        </nav>
 
-            <p class="sidebar-heading">ADMIN PANEL</p>
+        <div class="sidebar-note">
+            <strong>SafeHer Admin</strong>
+            <p>Helping create a safer community.</p>
+        </div>
 
-            <nav class="sidebar-nav">
+        <a href="/Home/Index" class="sidebar-logout">Logout</a>
+    </aside>
 
-                <a href="/Admin" class="sidebar-link">
-                    <span class="nav-icon">⌂</span> Dashboard
-                </a>
+    <main class="admin-main">
+        <header class="admin-topbar">
+            <div>
+                <span class="topbar-label">ADMINISTRATION</span>
+                <p class="topbar-subtitle">Review and monitor submitted reports</p>
+            </div>
+            <div class="admin-profile">
+                <div class="admin-avatar">A</div>
+                <span>Administrator</span>
+            </div>
+        </header>
 
-            
-
-                <a href="/Admin/Applications" class="sidebar-link">
-                    <span class="nav-icon">♧</span> Applications
-                </a>
-
-                <a href="/Admin/Users" class="sidebar-link">
-                    <span class="nav-icon">♙</span> Users
-                </a>
-
-                <a href="/Admin/Requests" class="sidebar-link">
-                    <span class="nav-icon">▤</span> Safety Requests
-                </a>
-
-                <a href="/Admin/Reports" class="sidebar-link active">
-                    <span class="nav-icon">▥</span> Reports
-                </a>
-
-            </nav>
-
-            <div class="sidebar-note">
-                <strong>SafeHer Admin</strong>
-                <p>Helping create a safer community.</p>
+        <section class="reports-content">
+            <div class="page-heading">
+                <p class="eyebrow">REPORT MONITORING</p>
+                <h1>Reports</h1>
+                <p>Review submitted reports and monitor their resolution.</p>
             </div>
 
-            <a href="/Home/Index" class="sidebar-logout">Logout</a>
-
-        </aside>
-
-        <main class="admin-main">
-
-            <header class="admin-topbar">
-
-                <div>
-                    <span class="topbar-label">ADMINISTRATION</span>
-                    <p class="topbar-subtitle">Review and monitor submitted reports</p>
+            <div class="report-summary">
+                <div class="summary-card">
+                    <p>Total Reports</p>
+                    <h2>@reports.Count</h2>
                 </div>
-
-                <div class="admin-profile">
-                    <div class="admin-avatar">A</div>
-                    <span>Administrator</span>
+                <div class="summary-card">
+                    <p>Pending Reports</p>
+                    <h2>@pendingCount</h2>
                 </div>
-
-            </header>
-
-            <section class="reports-content">
-
-                <div class="page-heading">
-                    <p class="eyebrow">REPORT MONITORING</p>
-                    <h1>Reports</h1>
-                    <p>Review submitted reports and monitor their resolution.</p>
+                <div class="summary-card">
+                    <p>Resolved Reports</p>
+                    <h2>@resolvedCount</h2>
                 </div>
+            </div>
 
-                <div class="report-summary">
+            <div class="reports-card">
+                <h2>All Submitted Reports</h2>
 
-                    <div class="summary-card">
-                        <p>Total Reports</p>
-                        <h2 id="totalReports">0</h2>
-                    </div>
+                <table class="reports-table">
+                    <thead>
+                        <tr>
+                            <th>Reporter</th>
+                            <th>Contact</th>
+                            <th>Category</th>
+                            <th>Location</th>
+                            <th>Description</th>
+                            <th>Date</th>
+                            <th>Status</th>
+                            <th>Update</th>
+                        </tr>
+                    </thead>
 
-                    <div class="summary-card">
-                        <p>Pending Reports</p>
-                        <h2 id="pendingReports">0</h2>
-                    </div>
+                    <tbody>
+                    @if (reports.Any())
+                    {
+                        @foreach (var report in reports)
+                        {
+                            var statusClass = report.Status == "Pending"
+                                ? "pending"
+                                : report.Status == "Under Review"
+                                    ? "under-review"
+                                    : "resolved";
 
-                    <div class="summary-card">
-                        <p>Resolved Reports</p>
-                        <h2 id="resolvedReports">0</h2>
-                    </div>
-
-                </div>
-
-                <div class="reports-card">
-
-                    <h2>All Submitted Reports</h2>
-
-                    <table class="reports-table">
-
-                        <thead>
                             <tr>
-                                <th>Reporter</th>
-                                <th>Contact</th>
-                                <th>Category</th>
-                                <th>Location</th>
-                                <th>Description</th>
-                                <th>Date</th>
-                                <th>Status</th>
-                                <th>Update</th>
+                                <td>@(report.Reporter?.FullName ?? "Unknown")</td>
+                                <td>@(report.Reporter?.PhoneNumber ?? "Not available")</td>
+                                <td>@report.Category</td>
+                                <td>@report.Location</td>
+                                <td>@report.Description</td>
+                                <td>@report.ReportDate.ToString("dd MMM yyyy")</td>
+                                <td>
+                                    <span class="report-status @statusClass">
+                                        @report.Status
+                                    </span>
+                                </td>
+                                <td>
+                                    <form method="post" action="/Admin/UpdateReportStatus">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="reportId"
+                                               value="@report.ReportId" />
+
+                                        <select name="status" class="status-select">
+                                            <option value="Pending"
+                                                selected="@(report.Status == "Pending")">
+                                                Pending
+                                            </option>
+                                            <option value="Under Review"
+                                                selected="@(report.Status == "Under Review")">
+                                                Under Review
+                                            </option>
+                                            <option value="Resolved"
+                                                selected="@(report.Status == "Resolved")">
+                                                Resolved
+                                            </option>
+                                        </select>
+
+                                        <button type="submit" class="update-button">
+                                            Save
+                                        </button>
+                                    </form>
+                                </td>
                             </tr>
-                        </thead>
-
-                        <tbody id="reportsList"></tbody>
-
-                    </table>
-
-                    <p id="emptyMessage" class="empty-message"
-                       style="display:none;">
-                        No reports available.
-                    </p>
-
-                </div>
-
-            </section>
-
-        </main>
-
-    </div>
-
-    <script>
-
-        let reports = [
-            {
-                name: "Ayesha Khan",
-                phone: "03001234567",
-                category: "Harassment",
-                location: "Johar Town, Lahore",
-                description: "Reported an incident near a shopping area.",
-                date: "12 Dec 2026",
-                status: "Pending"
-            },
-            {
-                name: "Sara Ahmed",
-                phone: "03111234567",
-                category: "Unsafe Area",
-                location: "Gulberg, Lahore",
-                description: "Reported poor safety conditions near her workplace.",
-                date: "11 Dec 2026",
-                status: "Under Review"
-            },
-            {
-                name: "Zainab Noor",
-                phone: "03331234567",
-                category: "Public Transport",
-                location: "Model Town, Lahore",
-                description: "Reported a concern involving public transport.",
-                date: "10 Dec 2026",
-                status: "Resolved"
-            },
-            {
-                name: "Fatima Ali",
-                phone: "03221234567",
-                category: "Harassment",
-                location: "DHA, Lahore",
-                description: "Submitted a report about an incident in her area.",
-                date: "09 Dec 2026",
-                status: "Pending"
-            }
-        ];
-
-        function displayReports() {
-
-            const list = document.getElementById("reportsList");
-            const emptyMessage = document.getElementById("emptyMessage");
-
-            list.innerHTML = "";
-
-            let pendingCount = 0;
-            let resolvedCount = 0;
-
-            reports.forEach((report, index) => {
-
-                if (report.status === "Pending") {
-                    pendingCount++;
-                }
-
-                if (report.status === "Resolved") {
-                    resolvedCount++;
-                }
-
-                let statusClass = "";
-
-                if (report.status === "Pending") {
-                    statusClass = "pending";
-                }
-                else if (report.status === "Under Review") {
-                    statusClass = "under-review";
-                }
-                else {
-                    statusClass = "resolved";
-                }
-
-                list.innerHTML += `
-                    <tr>
-                        <td>${report.name}</td>
-                        <td>${report.phone}</td>
-                        <td>${report.category}</td>
-                        <td>${report.location}</td>
-                        <td>${report.description}</td>
-                        <td>${report.date}</td>
-
-                        <td>
-                            <span class="report-status ${statusClass}">
-                                ${report.status}
-                            </span>
-                        </td>
-
-                        <td>
-                            <select class="status-select"
-                                onchange="updateReportStatus(${index}, this.value)">
-
-                                <option value="Pending"
-                                    ${report.status === "Pending" ? "selected" : ""}>
-                                    Pending
-                                </option>
-
-                                <option value="Under Review"
-                                    ${report.status === "Under Review" ? "selected" : ""}>
-                                    Under Review
-                                </option>
-
-                                <option value="Resolved"
-                                    ${report.status === "Resolved" ? "selected" : ""}>
-                                    Resolved
-                                </option>
-
-                            </select>
-                        </td>
-                    </tr>
-                `;
-            });
-
-            document.getElementById("totalReports").textContent = reports.length;
-            document.getElementById("pendingReports").textContent = pendingCount;
-            document.getElementById("resolvedReports").textContent = resolvedCount;
-
-            emptyMessage.style.display =
-                reports.length === 0 ? "block" : "none";
-        }
-
-        function updateReportStatus(index, newStatus) {
-
-            reports[index].status = newStatus;
-
-            displayReports();
-        }
-
-        displayReports();
-
-    </script>
-
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="8" class="empty-message">
+                                No reports available in the database.
+                            </td>
+                        </tr>
+                    }
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+</div>
 </body>
 </html>

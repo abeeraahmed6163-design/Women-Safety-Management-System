@@ -4,6 +4,10 @@
 @{
     Layout = null;
     ViewData["Title"] = "User Management";
+
+    var users = Model ?? new List<WomenSafetyWeb.Models.AdminUserViewModel>();
+    var activeUsers = users.Count(u => !u.IsBlocked);
+    var blockedUsers = users.Count(u => u.IsBlocked);
 }
 
 <!DOCTYPE html>
@@ -15,13 +19,8 @@
     <link rel="stylesheet" href="/css/admin-dashboard.css">
 
     <style>
-        .users-content {
-            padding: 30px;
-        }
-
-        .page-heading {
-            margin-bottom: 25px;
-        }
+        .users-content { padding: 30px; }
+        .page-heading { margin-bottom: 25px; }
 
         .page-heading h1 {
             font-family: Georgia, serif;
@@ -30,9 +29,7 @@
             margin-bottom: 8px;
         }
 
-        .page-heading p {
-            color: var(--safeher-muted);
-        }
+        .page-heading p { color: var(--safeher-muted); }
 
         .users-summary {
             display: grid;
@@ -41,10 +38,10 @@
             margin-bottom: 25px;
         }
 
-        .summary-card {
+        .summary-card, .users-card {
             background: var(--safeher-white);
             border: 1px solid var(--safeher-border);
-            border-radius: 12px;
+            border-radius: 14px;
             padding: 22px;
         }
 
@@ -60,13 +57,7 @@
             font-size: 27px;
         }
 
-        .users-card {
-            background: var(--safeher-white);
-            border: 1px solid var(--safeher-border);
-            border-radius: 14px;
-            padding: 24px;
-            overflow-x: auto;
-        }
+        .users-card { overflow-x: auto; }
 
         .users-card h2 {
             font-family: Georgia, serif;
@@ -81,8 +72,7 @@
             min-width: 650px;
         }
 
-        .users-table th,
-        .users-table td {
+        .users-table th, .users-table td {
             padding: 16px 12px;
             text-align: left;
             border-bottom: 1px solid var(--safeher-border);
@@ -94,9 +84,7 @@
             font-weight: 600;
         }
 
-        .users-table td {
-            color: var(--safeher-ink);
-        }
+        .users-table td { color: var(--safeher-ink); }
 
         .user-status {
             display: inline-block;
@@ -133,9 +121,7 @@
             color: white;
         }
 
-        .action-btn:hover {
-            opacity: 0.8;
-        }
+        .action-btn:hover { opacity: 0.8; }
 
         .empty-message {
             text-align: center;
@@ -144,216 +130,183 @@
         }
 
         @@media(max-width: 850px) {
-            .users-summary {
-                grid-template-columns: 1fr;
-            }
+            .users-summary { grid-template-columns: 1fr; }
         }
 
         @@media(max-width: 700px) {
-            .users-content {
-                padding: 20px 12px;
-            }
+            .users-content { padding: 20px 12px; }
         }
     </style>
 </head>
 
 <body>
-    <div class="admin-layout">
+<div class="admin-layout">
 
-        <aside class="admin-sidebar">
+    <aside class="admin-sidebar">
+        <a href="/Admin" class="safeher-brand">
+            <span class="safeher-brand-mark">S</span>
+            <span>SafeHer</span>
+        </a>
 
-            <a href="/Admin" class="safeher-brand">
-                <span class="safeher-brand-mark">S</span>
-                <span>SafeHer</span>
+        <p class="sidebar-heading">ADMIN PANEL</p>
+
+        <nav class="sidebar-nav">
+            <a href="/Admin" class="sidebar-link">
+                <span class="nav-icon">⌂</span> Dashboard
             </a>
 
-            <p class="sidebar-heading">ADMIN PANEL</p>
+            <a href="/Admin/Applications" class="sidebar-link">
+                <span class="nav-icon">♧</span> Applications
+            </a>
 
-            <nav class="sidebar-nav">
+            <a href="/Admin/Users" class="sidebar-link active">
+                <span class="nav-icon">♙</span> Users
+            </a>
 
-                <a href="/Admin" class="sidebar-link">
-                    <span class="nav-icon">⌂</span> Dashboard
-                </a>
+            <a href="/Admin/Requests" class="sidebar-link">
+                <span class="nav-icon">▤</span> Safety Requests
+            </a>
 
-            
+            <a href="/Admin/Reports" class="sidebar-link">
+                <span class="nav-icon">▥</span> Reports
+            </a>
+        </nav>
 
-                <a href="/Admin/Applications" class="sidebar-link">
-                    <span class="nav-icon">♧</span> Applications
-                </a>
+        <div class="sidebar-note">
+            <strong>SafeHer Admin</strong>
+            <p>Helping create a safer community.</p>
+        </div>
 
-                <a href="/Admin/Users" class="sidebar-link active">
-                    <span class="nav-icon">♙</span> Users
-                </a>
+        <a href="/Home/Index" class="sidebar-logout">Logout</a>
+    </aside>
 
-                <a href="/Admin/Requests" class="sidebar-link">
-                    <span class="nav-icon">▤</span> Safety Requests
-                </a>
+    <main class="admin-main">
 
-                <a href="/Admin/Reports" class="sidebar-link">
-                    <span class="nav-icon">▥</span> Reports
-                </a>
-
-            </nav>
-
-            <div class="sidebar-note">
-                <strong>SafeHer Admin</strong>
-                <p>Helping create a safer community.</p>
+        <header class="admin-topbar">
+            <div>
+                <span class="topbar-label">ADMINISTRATION</span>
+                <p class="topbar-subtitle">Manage registered users</p>
             </div>
 
-            <a href="/Home/Index" class="sidebar-logout">Logout</a>
+            <div class="admin-profile">
+                <div class="admin-avatar">A</div>
+                <span>Administrator</span>
+            </div>
+        </header>
 
-        </aside>
+        <section class="users-content">
 
-        <main class="admin-main">
+            <div class="page-heading">
+                <p class="eyebrow">COMMUNITY MANAGEMENT</p>
+                <h1>User Management</h1>
+                <p>View registered users and manage their account access.</p>
+            </div>
 
-            <header class="admin-topbar">
-
-                <div>
-                    <span class="topbar-label">ADMINISTRATION</span>
-                    <p class="topbar-subtitle">Manage registered users</p>
+            <div class="users-summary">
+                <div class="summary-card">
+                    <p>Total Users</p>
+                    <h2>@users.Count</h2>
                 </div>
 
-                <div class="admin-profile">
-                    <div class="admin-avatar">A</div>
-                    <span>Administrator</span>
+                <div class="summary-card">
+                    <p>Active Users</p>
+                    <h2>@activeUsers</h2>
                 </div>
 
-            </header>
-
-            <section class="users-content">
-
-                <div class="page-heading">
-                    <p class="eyebrow">COMMUNITY MANAGEMENT</p>
-                    <h1>User Management</h1>
-                    <p>View registered users and manage their account access.</p>
+                <div class="summary-card">
+                    <p>Blocked Users</p>
+                    <h2>@blockedUsers</h2>
                 </div>
+            </div>
 
-                <!-- USER SUMMARY -->
+            <div class="users-card">
+                <h2>Registered Users</h2>
 
-                <div class="users-summary">
+                <table class="users-table">
+                    <thead>
+                        <tr>
+                            <th>Name</th>
+                            <th>Email</th>
+                            <th>Phone</th>
+                            <th>Status</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
 
-                    <div class="summary-card">
-                        <p>Total Users</p>
-                        <h2>@Model.Count</h2>
-                    </div>
-
-                    <div class="summary-card">
-                        <p>Active Users</p>
-                        <h2>@Model.Count(u => !u.IsBlocked)</h2>
-                    </div>
-
-                    <div class="summary-card">
-                        <p>Blocked Users</p>
-                        <h2>@Model.Count(u => u.IsBlocked)</h2>
-                    </div>
-
-                </div>
-
-                <!-- REGISTERED USERS TABLE -->
-
-                <div class="users-card">
-
-                    <h2>Registered Users</h2>
-
-                    <table class="users-table">
-
-                        <thead>
+                    <tbody>
+                    @if (!users.Any())
+                    {
+                        <tr>
+                            <td colspan="5" class="empty-message">
+                                No registered users available in the database.
+                            </td>
+                        </tr>
+                    }
+                    else
+                    {
+                        @foreach (var user in users)
+                        {
                             <tr>
-                                <th>Name</th>
-                                <th>Email</th>
-                                <th>Phone</th>
-                                <th>Status</th>
-                                <th>Action</th>
+                                <td>@user.FullName</td>
+                                <td>@user.Email</td>
+                                <td>@user.PhoneNumber</td>
+
+                                <td>
+                                    @if (user.IsBlocked)
+                                    {
+                                        <span class="user-status blocked-status">
+                                            Blocked
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span class="user-status active-status">
+                                            Active
+                                        </span>
+                                    }
+                                </td>
+
+                                <td>
+                                    @if (user.IsBlocked)
+                                    {
+                                        <form action="/Admin/UnblockUser"
+                                              method="post">
+                                            @Html.AntiForgeryToken()
+                                            <input type="hidden"
+                                                   name="userId"
+                                                   value="@user.UserId" />
+
+                                            <button type="submit"
+                                                    class="action-btn unblock-btn">
+                                                Unblock
+                                            </button>
+                                        </form>
+                                    }
+                                    else
+                                    {
+                                        <form action="/Admin/BlockUser"
+                                              method="post">
+                                            @Html.AntiForgeryToken()
+                                            <input type="hidden"
+                                                   name="userId"
+                                                   value="@user.UserId" />
+
+                                            <button type="submit"
+                                                    class="action-btn block-btn">
+                                                Block
+                                            </button>
+                                        </form>
+                                    }
+                                </td>
                             </tr>
-                        </thead>
+                        }
+                    }
+                    </tbody>
+                </table>
+            </div>
 
-                        <tbody>
-
-                            @if (Model.Count == 0)
-                            {
-                                <tr>
-                                    <td colspan="5" class="empty-message">
-                                        No users available.
-                                    </td>
-                                </tr>
-                            }
-                            else
-                            {
-                                @foreach (var user in Model)
-                                {
-                                    <tr>
-
-                                        <td>@user.FullName</td>
-
-                                        <td>@user.Email</td>
-
-                                        <td>@user.PhoneNumber</td>
-
-                                        <td>
-                                            @if (user.IsBlocked)
-                                            {
-                                                <span class="user-status blocked-status">
-                                                    Blocked
-                                                </span>
-                                            }
-                                            else
-                                            {
-                                                <span class="user-status active-status">
-                                                    Active
-                                                </span>
-                                            }
-                                        </td>
-
-                                        <td>
-
-                                            @if (user.IsBlocked)
-                                            {
-                                                <form action="/Admin/UnblockUser" method="post">
-                                                    @Html.AntiForgeryToken()
-
-                                                    <input type="hidden"
-                                                           name="userId"
-                                                           value="@user.UserId" />
-
-                                                    <button type="submit"
-                                                            class="action-btn unblock-btn">
-                                                        Unblock
-                                                    </button>
-                                                </form>
-                                            }
-                                            else
-                                            {
-                                                <form action="/Admin/BlockUser" method="post">
-                                                    @Html.AntiForgeryToken()
-
-                                                    <input type="hidden"
-                                                           name="userId"
-                                                           value="@user.UserId" />
-
-                                                    <button type="submit"
-                                                            class="action-btn block-btn">
-                                                        Block
-                                                    </button>
-                                                </form>
-                                            }
-
-                                        </td>
-
-                                    </tr>
-                                }
-                            }
-
-                        </tbody>
-
-                    </table>
-
-                </div>
-
-            </section>
-
-        </main>
-
-    </div>
+        </section>
+    </main>
+</div>
 </body>
 </html>
-
