@@ -1,0 +1,665 @@
+@import url("https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=Lato:wght@400;500;600;700&display=swap");
+
+:root {
+  color-scheme: light;
+  --bg: #FFF0EC;
+  --surface: #FFFBF8;
+  --petal: #F9E2E0;
+  --carnation: #F3CED0;
+  --raspberry: #B66D7D;
+  --mauve: #B66D7D;
+  --burgundy: #713342;
+  --ink: #713342;
+  --muted: #8B6D72;
+  --line: #ECD5D3;
+  --on-raspberry: #FFFBF8;
+  --on-accent: #FFFBF8;
+  --ok: #718A73;
+  --warn: #9A7048;
+  --theme-raspberry: #B66D7D;
+  --theme-mauve: #B66D7D;
+  --theme-carnation: #F3CED0;
+  --theme-petal: #F9E2E0;
+  --theme-background: #FFF0EC;
+  --theme-surface: #FFFBF8;
+  --theme-ink: #713342;
+  --theme-muted: #8B6D72;
+  --theme-line: #ECD5D3;
+  --safeher-cream: #F9E2E0;
+  --safeher-rose: #F3CED0;
+  --safeher-sand: #F2E4D9;
+  --safeher-mauve: #B66D7D;
+  --safeher-blush: #C98591;
+  --safeher-ink: #713342;
+  --safeher-muted: #8B6D72;
+  --safeher-white: #FFFBF8;
+  --safeher-border: #ECD5D3;
+  --safeher-green: #718A73;
+  --botanical-shadow: 0 18px 45px rgba(113, 51, 66, 0.09);
+  --botanical-radius: 22px;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #2D2025;
+  --surface: #3B2A31;
+  --petal: #50353E;
+  --carnation: #74505A;
+  --raspberry: #D18A98;
+  --mauve: #D18A98;
+  --burgundy: #FFF0EC;
+  --ink: #FFF0EC;
+  --muted: #D0ADB2;
+  --line: #60434B;
+  --on-raspberry: #2D2025;
+  --on-accent: #2D2025;
+  --theme-raspberry: #D18A98;
+  --theme-mauve: #D18A98;
+  --theme-carnation: #74505A;
+  --theme-petal: #50353E;
+  --theme-background: #2D2025;
+  --theme-surface: #3B2A31;
+  --theme-ink: #FFF0EC;
+  --theme-muted: #D0ADB2;
+  --theme-line: #60434B;
+  --safeher-cream: #50353E;
+  --safeher-rose: #74505A;
+  --safeher-sand: #58443F;
+  --safeher-mauve: #D18A98;
+  --safeher-blush: #D18A98;
+  --safeher-ink: #FFF0EC;
+  --safeher-muted: #D0ADB2;
+  --safeher-white: #3B2A31;
+  --safeher-border: #60434B;
+  --safeher-green: #A6C2A1;
+}
+
+body.site-theme {
+  background: var(--theme-background);
+  color: var(--theme-ink);
+  font-family: "Lato", "Segoe UI", sans-serif;
+  line-height: 1.5;
+  margin-bottom: 0;
+}
+
+body {
+  background-color: var(--bg);
+  background-image:
+    radial-gradient(ellipse at 12% 8%, rgba(249, 226, 224, 0.34), transparent 33rem),
+    url("/images/botanical-sprig.svg");
+  background-position: center top, right 18px top 110px;
+  background-repeat: no-repeat;
+  background-size: auto, 190px auto;
+  color: var(--ink);
+  font-family: "Lato", "Segoe UI", sans-serif;
+}
+
+body.site-theme {
+  min-height: 100vh;
+}
+
+h1,
+h2,
+h3,
+h4,
+.safeher-brand,
+.brand,
+.brand2 {
+  color: var(--burgundy);
+  font-family: "Cormorant Garamond", "Playfair Display", Georgia, serif;
+}
+
+a {
+  color: var(--burgundy);
+}
+
+a:hover {
+  color: var(--raspberry);
+}
+
+body.site-theme > header {
+  background: var(--theme-surface);
+  border-bottom: 1px solid var(--theme-line);
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+
+body.site-theme .safeher-nav {
+  background: var(--theme-surface) !important;
+  border-color: var(--theme-line) !important;
+  min-height: 64px;
+  padding: 12px max(24px, calc((100vw - 1100px) / 2));
+}
+
+body.site-theme .safeher-brand {
+  color: var(--theme-ink) !important;
+}
+
+body.site-theme .safeher-nav .nav-link {
+  color: var(--theme-ink) !important;
+}
+
+body.site-theme .safeher-nav .nav-link:hover,
+body.site-theme .safeher-nav .nav-link:focus-visible {
+  color: var(--theme-ink) !important;
+}
+
+body.site-theme .safeher-nav .navbar-toggler {
+  border-color: var(--theme-carnation);
+}
+
+body.site-theme .safeher-nav .navbar-toggler:focus {
+  box-shadow: 0 0 0 0.2rem rgba(182, 109, 125, 0.22);
+}
+
+body.site-theme .footer {
+  background: var(--theme-surface);
+  border-color: var(--theme-line) !important;
+  color: var(--theme-muted);
+}
+
+body.site-theme .auth-card,
+body.site-theme .card {
+  background: var(--theme-surface);
+  border-color: var(--theme-line);
+  color: var(--theme-ink);
+  border-radius: var(--botanical-radius);
+  box-shadow: var(--botanical-shadow);
+}
+
+body.site-theme input:not([type="checkbox"]):not([type="radio"]),
+body.site-theme select,
+body.site-theme textarea {
+  background-color: var(--theme-surface);
+  border-color: var(--theme-line);
+  color: var(--theme-ink);
+}
+
+body.site-theme input:focus,
+body.site-theme select:focus,
+body.site-theme textarea:focus {
+  border-color: var(--theme-mauve);
+  box-shadow: 0 0 0 0.2rem rgba(181, 141, 175, 0.2);
+}
+
+body.site-theme .auth-btn,
+body.site-theme .btn-primary {
+  background: var(--theme-raspberry);
+  border-color: var(--theme-raspberry);
+  color: var(--on-accent);
+}
+
+body.site-theme .auth-btn:hover,
+body.site-theme .btn-primary:hover {
+  background: var(--theme-ink);
+  border-color: var(--theme-ink);
+  color: var(--theme-surface);
+}
+
+body.site-theme .button-primary,
+body.site-theme .btn-primary,
+body.site-theme .auth-btn,
+body.site-theme .safeher-nav .button:not(.button-outline),
+body.site-theme .sos,
+body.site-theme .chip[aria-pressed="true"],
+body.site-theme .safeher-brand-mark,
+body.site-theme .update-btn {
+  color: var(--on-accent) !important;
+}
+
+@media (max-width: 991.98px) {
+  body.site-theme .safeher-nav {
+    padding-right: 20px;
+    padding-left: 20px;
+  }
+}
+
+body.site-theme > header {
+  backdrop-filter: blur(14px);
+  box-shadow: 0 5px 20px rgba(113, 51, 66, 0.04);
+}
+
+body.site-theme .safeher-nav {
+  min-height: 72px;
+}
+
+body.site-theme .safeher-brand-mark {
+  background: var(--theme-rose, var(--theme-raspberry));
+  box-shadow: 0 5px 14px rgba(182, 109, 125, 0.2);
+}
+
+body.site-theme .safeher-nav .button,
+body.site-theme .button,
+body.site-theme .auth-btn,
+body.site-theme .btn-primary,
+body.site-theme button.btn:not(.ghost) {
+  border-radius: 999px;
+  box-shadow: 0 7px 18px rgba(182, 109, 125, 0.18);
+  font-family: "Lato", "Segoe UI", sans-serif;
+  font-weight: 700;
+  transition: background-color 180ms ease, border-color 180ms ease, box-shadow 180ms ease, transform 180ms ease;
+}
+
+body.site-theme .button:hover,
+body.site-theme .auth-btn:hover,
+body.site-theme .btn-primary:hover,
+body.site-theme button.btn:not(.ghost):hover {
+  box-shadow: 0 10px 22px rgba(113, 51, 66, 0.2);
+  transform: translateY(-1px);
+}
+
+body.site-theme .button-outline {
+  background: var(--surface);
+  border-color: var(--carnation);
+  color: var(--burgundy);
+}
+
+body.site-theme .button-outline:hover {
+  background: var(--petal);
+  border-color: var(--raspberry);
+  color: var(--burgundy);
+}
+
+body.site-theme header a.avatar:hover,
+body.site-theme header a.avatar:focus-visible {
+  color: var(--on-accent);
+}
+
+body.site-theme .safeher-page {
+  max-width: 1180px;
+  padding-top: clamp(2rem, 5vw, 4rem);
+  padding-bottom: clamp(3rem, 7vw, 5.5rem);
+}
+
+body.site-theme .home-hero {
+  align-items: center;
+  background:
+    radial-gradient(ellipse at 9% 82%, rgba(249, 226, 224, 0.86), transparent 43%),
+    linear-gradient(135deg, #FFFAF7 4%, #FFF0EC 58%, #F9E2E0 100%);
+  border: 1px solid rgba(236, 213, 211, 0.7);
+  border-radius: 34px;
+  box-shadow: var(--botanical-shadow);
+  gap: clamp(1.5rem, 4vw, 4rem);
+  grid-template-columns: minmax(280px, 0.9fr) minmax(0, 1.1fr);
+  overflow: hidden;
+  padding: clamp(1.5rem, 4vw, 3.75rem);
+  position: relative;
+}
+
+body.site-theme .home-hero::after {
+  background: url("/images/botanical-sprig.svg") center / contain no-repeat;
+  content: "";
+  height: 180px;
+  opacity: 0.45;
+  pointer-events: none;
+  position: absolute;
+  right: -28px;
+  top: -20px;
+  transform: rotate(25deg);
+  width: 150px;
+}
+
+body.site-theme .hero-art {
+  grid-column: 1;
+  grid-row: 1;
+  min-width: 0;
+  position: relative;
+  z-index: 1;
+}
+
+body.site-theme .hero-content {
+  grid-column: 2;
+  grid-row: 1;
+  position: relative;
+  z-index: 1;
+}
+
+body.site-theme .hero-content h1,
+body.site-theme .welcome-row h1,
+body.site-theme .feedback-header h1,
+body.site-theme .rating-story h1 {
+  color: var(--burgundy);
+  font-family: "Cormorant Garamond", "Playfair Display", Georgia, serif;
+  font-size: clamp(2.8rem, 5.5vw, 4.6rem);
+  font-weight: 500;
+  letter-spacing: -0.035em;
+  line-height: 0.98;
+}
+
+body.site-theme .hero-content h1 span {
+  color: var(--raspberry);
+}
+
+body.site-theme .hero-description,
+body.site-theme .intro-copy,
+body.site-theme .muted-copy,
+body.site-theme .about-description {
+  color: var(--muted);
+}
+
+body.site-theme .hero-image-card {
+  background:
+    radial-gradient(ellipse at 50% 76%, rgba(243, 206, 208, 0.56), transparent 54%),
+    linear-gradient(145deg, rgba(255, 251, 248, 0.86), rgba(249, 226, 224, 0.84));
+  border: 1px solid rgba(236, 213, 211, 0.7);
+  border-radius: 48% 48% 34px 34px;
+  box-shadow: 0 24px 56px rgba(113, 51, 66, 0.12);
+  isolation: isolate;
+  max-width: 450px;
+  min-height: 470px;
+}
+
+body.site-theme .botanical-hero-figure {
+  height: 100%;
+  inset: 0;
+  object-fit: contain;
+  padding: 14px 10px 48px;
+  position: absolute;
+  width: 100%;
+  z-index: 0;
+}
+
+body.site-theme .hero-decoration,
+body.site-theme .hero-illustration {
+  display: none;
+}
+
+body.site-theme .hero-caption {
+  background: rgba(255, 251, 248, 0.94);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  box-shadow: 0 10px 24px rgba(113, 51, 66, 0.1);
+  margin: 0 1rem 1rem;
+  position: relative;
+  z-index: 1;
+}
+
+body.site-theme .home-about,
+body.site-theme .home-services,
+body.site-theme .contact-panel,
+body.site-theme .auth-card,
+body.site-theme .helper-summary,
+body.site-theme .helper-menu,
+body.site-theme .care-card,
+body.site-theme .request-card,
+body.site-theme .feedback-overview,
+body.site-theme .feedback-score,
+body.site-theme .feedback-thanks,
+body.site-theme .review-card,
+body.site-theme .rating-story,
+body.site-theme .rating-form,
+body.site-theme .rating-entry,
+body.site-theme .stat-card,
+body.site-theme .content-panel,
+body.site-theme .summary-card,
+body.site-theme .reports-card,
+body.site-theme .users-card,
+body.site-theme .applications-card,
+body.site-theme .requests-card {
+  background-color: var(--surface);
+  border-color: var(--line);
+  border-radius: var(--botanical-radius);
+  box-shadow: var(--botanical-shadow);
+}
+
+body.site-theme .auth-card {
+  padding: clamp(1.5rem, 4vw, 2.5rem);
+}
+
+body.site-theme .contact-page {
+  max-width: 800px;
+}
+
+body.site-theme .contact-panel {
+  padding: clamp(1.75rem, 5vw, 3.5rem);
+}
+
+body.site-theme .contact-panel h1 {
+  color: var(--burgundy);
+  font-family: "Cormorant Garamond", "Playfair Display", Georgia, serif;
+  font-size: clamp(2.5rem, 6vw, 3.5rem);
+  font-weight: 500;
+  margin-bottom: 0.6rem;
+}
+
+body.site-theme .contact-intro {
+  color: var(--muted);
+  margin-bottom: 2rem;
+}
+
+body.site-theme .contact-details {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+}
+
+body.site-theme .contact-detail {
+  background: var(--petal);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  display: grid;
+  gap: 0.5rem;
+  padding: 1.25rem;
+}
+
+body.site-theme .contact-label {
+  color: var(--muted);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+body.site-theme .contact-detail a {
+  color: var(--burgundy);
+  font-weight: 700;
+  overflow-wrap: anywhere;
+  text-decoration-color: var(--raspberry);
+  text-underline-offset: 0.2em;
+}
+
+body.site-theme input:not([type="checkbox"]):not([type="radio"]),
+body.site-theme select,
+body.site-theme textarea,
+body.site-theme .form-control {
+  background-color: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 13px;
+  color: var(--ink);
+  min-height: 44px;
+}
+
+body.site-theme textarea {
+  min-height: 100px;
+}
+
+body.site-theme input::placeholder,
+body.site-theme textarea::placeholder {
+  color: var(--muted);
+  opacity: 0.78;
+}
+
+body.site-theme input:focus,
+body.site-theme select:focus,
+body.site-theme textarea:focus,
+body.site-theme .form-control:focus {
+  border-color: var(--raspberry);
+  box-shadow: 0 0 0 0.22rem rgba(182, 109, 125, 0.18);
+  outline: 0;
+}
+
+body.site-theme button,
+body.site-theme .auth-btn,
+body.site-theme .btn,
+body.site-theme .button {
+  cursor: pointer;
+}
+
+body.site-theme .form-success,
+body.site-theme .status-open,
+body.site-theme .status-accepted,
+body.site-theme .status-progress,
+body.site-theme .status-complete,
+body.site-theme .completed-chip,
+body.site-theme .review-tag,
+body.site-theme .date-label,
+body.site-theme .tag {
+  border-radius: 999px;
+}
+
+body.site-theme .status-open,
+body.site-theme .status-accepted,
+body.site-theme .status-progress,
+body.site-theme .status-complete,
+body.site-theme .availability,
+body.site-theme .availability-dot,
+body.site-theme .active-status,
+body.site-theme .completed-chip {
+  --status-sage: #718A73;
+}
+
+body.site-theme .status-open,
+body.site-theme .status-accepted,
+body.site-theme .status-progress,
+body.site-theme .status-complete,
+body.site-theme .completed-chip,
+body.site-theme .active-status {
+  background: #E7EFE5;
+  color: #526D55;
+  padding: 0.35rem 0.8rem;
+}
+
+body.site-theme .availability-dot,
+body.site-theme .toggle-visual {
+  background-color: #80977F;
+}
+
+body.site-theme table {
+  border-color: var(--line);
+}
+
+body.site-theme th {
+  color: var(--muted);
+}
+
+body.site-theme td,
+body.site-theme th {
+  border-color: var(--line);
+}
+
+body.site-theme nav.side,
+body.site-theme .admin-sidebar {
+  background: var(--surface);
+  border-color: var(--line);
+  box-shadow: 8px 0 30px rgba(113, 51, 66, 0.06);
+}
+
+body.site-theme nav.side a.on,
+body.site-theme nav.side a:hover,
+body.site-theme nav.side a:focus-visible,
+body.site-theme .sidebar-link.active,
+body.site-theme .sidebar-link:hover {
+  background: var(--petal);
+  color: var(--burgundy);
+}
+
+body.site-theme .admin-main,
+body.site-theme .admin-topbar {
+  color: var(--ink);
+}
+
+body.site-theme .admin-topbar,
+body.site-theme .dashboard-content,
+body.site-theme .admin-sidebar {
+  border-color: var(--line);
+}
+
+body.site-theme .admin-sidebar,
+body.site-theme .sidebar-note {
+  background-color: var(--surface);
+}
+
+body.site-theme .sidebar-note,
+body.site-theme .menu-note,
+body.site-theme .tip,
+body.site-theme .ltips {
+  background: var(--petal);
+  border-radius: 16px;
+}
+
+body.site-theme .safeher-nav .navbar-nav .nav-link:focus-visible,
+body.site-theme a:focus-visible,
+body.site-theme button:focus-visible {
+  outline: 3px solid rgba(182, 109, 125, 0.55);
+  outline-offset: 3px;
+}
+
+body.site-theme dialog {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 24px;
+  box-shadow: 0 28px 70px rgba(71, 31, 42, 0.22);
+  color: var(--ink);
+  padding: clamp(1.25rem, 4vw, 2rem);
+}
+
+body.site-theme dialog::backdrop {
+  background: rgba(74, 42, 49, 0.38);
+  backdrop-filter: blur(4px);
+}
+
+body.site-theme .footer {
+  border-top: 1px solid var(--line);
+}
+
+@media (max-width: 760px) {
+  body {
+    background-position: center top, right -60px top 95px;
+    background-size: auto, 145px auto;
+  }
+
+  body.site-theme .home-hero {
+    gap: 1rem;
+    grid-template-columns: minmax(0, 1fr);
+    padding: 1.4rem;
+  }
+
+  body.site-theme .hero-art {
+    grid-column: 1;
+    grid-row: 1;
+  }
+
+  body.site-theme .hero-content {
+    grid-column: 1;
+    grid-row: 2;
+  }
+
+  body.site-theme .hero-image-card {
+    max-width: 310px;
+    min-height: 330px;
+  }
+
+  body.site-theme .botanical-hero-figure {
+    padding-bottom: 42px;
+  }
+
+  body.site-theme .safeher-page {
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+
+  body.site-theme .admin-main {
+    padding-right: 1rem;
+    padding-left: 1rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body.site-theme *,
+  body.site-theme *::before,
+  body.site-theme *::after {
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+  }
+}

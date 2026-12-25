@@ -44,8 +44,7 @@ namespace WomenSafetyWeb.Controllers
         {
             return View();
         }
-
-        // CREATE ACCOUNT (NO EMAIL VERIFICATION HERE)
+       // CREATE ACCOUNT (NO EMAIL VERIFICATION HERE)
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Register(RegisterViewModel model)

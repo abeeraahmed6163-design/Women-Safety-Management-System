@@ -20,9 +20,13 @@
     <link rel="stylesheet" href="~/css/safeher.css" asp-append-version="true" />
 
     @await RenderSectionAsync("Styles", required: false)
+    <link rel="stylesheet" href="~/css/site-theme.css" asp-append-version="true" />
 </head>
 
-<body>
+<body class="site-theme">
+    @{
+        var isHomePage = ViewContext.RouteData.Values["controller"]?.ToString() == "Home";
+    }
 
     <header>
         <nav class="navbar navbar-expand-lg navbar-light safeher-nav">
@@ -61,19 +65,19 @@
                         </li>
 
                         <li class="nav-item">
-                            <a class="nav-link" href="#about">
+                            <a class="nav-link" asp-controller="Home" asp-action="Index" asp-fragment="about">
                                 About
                             </a>
                         </li>
 
                         <li class="nav-item">
-                            <a class="nav-link" href="#services">
+                            <a class="nav-link" asp-controller="Home" asp-action="Index" asp-fragment="services">
                                 Services
                             </a>
                         </li>
 
                         <li class="nav-item">
-                            <a class="nav-link" href="#contact">
+                            <a class="nav-link" asp-controller="Home" asp-action="Contact">
                                 Contact
                             </a>
                         </li>
@@ -96,28 +100,31 @@
                         }
                         else
                         {
-                            <li class="nav-item ms-lg-3">
-                                <a class="button button-outline"
-                                   asp-controller="Admin"
-                                   asp-action="Index">
-                                    Admin Login
-                                </a>
-                            </li>
+                            @if (!isHomePage)
+                            {
+                                <li class="nav-item ms-lg-3">
+                                    <a class="button button-outline"
+                                       asp-controller="Admin"
+                                       asp-action="Index">
+                                        Admin Login
+                                    </a>
+                                </li>
 
-                            <li class="nav-item ms-lg-2">
-                                <a class="button button-outline nav-login"
-                                   asp-controller="Auth"
-                                   asp-action="Login">
-                                    Login
-                                </a>
-                            </li>
+                                <li class="nav-item ms-lg-2">
+                                    <a class="button button-outline nav-login"
+                                       asp-controller="Auth"
+                                       asp-action="Login">
+                                        Login
+                                    </a>
+                                </li>
 
-                            <li class="nav-item ms-lg-2">
-                                <a class="button button-primary nav-join"
-                                   href="#join">
-                                    Join Us
-                                </a>
-                            </li>
+                                <li class="nav-item ms-lg-2">
+                                    <a class="button button-primary nav-join"
+                                       href="#join">
+                                        Join Us
+                                    </a>
+                                </li>
+                            }
                         }
 
                     </ul>
