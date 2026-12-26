@@ -48,6 +48,7 @@ public class CommunityHelperController : Controller
                 RequestId = request.RequestId,
                 RequestType = request.RequestType,
                 Description = request.Description,
+                Location = request.Location,
                 SeekerName = request.Seeker!.FullName,
                 RequestDate = request.RequestDate,
                 Status = request.Status,

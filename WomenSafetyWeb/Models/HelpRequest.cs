@@ -25,6 +25,9 @@ public class HelpRequest
     [MaxLength(500)]
     public string? Description { get; set; }
 
+    [MaxLength(200)]
+    public string? Location { get; set; }
+
     public DateTime RequestDate { get; set; } = DateTime.UtcNow;
 
     [Required]

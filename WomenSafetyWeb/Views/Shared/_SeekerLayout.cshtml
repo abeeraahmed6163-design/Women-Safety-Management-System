@@ -13,10 +13,15 @@
     <style>
         .cbtn{background:none;border:1px solid var(--mauve);color:inherit;font:inherit;font-size:15px;line-height:1.2;padding:5px 14px;border-radius:99px;cursor:pointer}
         .cbtn:hover,.cbtn:focus-visible{background:var(--petal);outline:none}
+        body.seeker-related header > a:not(.avatar),
+        body.seeker-related header > #complaintBtn{color:var(--burgundy)}
+        body.seeker-related header > a:not(.avatar):hover,
+        body.seeker-related header > a:not(.avatar):focus-visible{border-color:var(--burgundy)}
+        body.seeker-related header > #complaintBtn{border-color:var(--burgundy)}
         #complaintDlg{width:min(92vw,460px)}
     </style>
 </head>
-<body class="site-theme">
+<body class="site-theme seeker-related" data-request-status-url="@Url.Action("GetRequestStatus", "SafetySeeker")">
 <header>
     <button class="burger" id="burger" aria-label="Open menu" aria-expanded="false" aria-controls="sideNav"><span></span><span></span><span></span></button>
     <span class="brand">SafeHer</span>

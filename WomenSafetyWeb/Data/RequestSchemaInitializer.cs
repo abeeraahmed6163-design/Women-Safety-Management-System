@@ -14,12 +14,19 @@ public static class RequestSchemaInitializer
                 HelperId INTEGER NULL,
                 RequestType TEXT NOT NULL,
                 Description TEXT NULL,
+                Location TEXT NULL,
                 RequestDate TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
                 Status TEXT NOT NULL DEFAULT 'Pending',
                 FOREIGN KEY (SeekerId) REFERENCES Users (UserId),
                 FOREIGN KEY (HelperId) REFERENCES Users (UserId)
             );
             """);
+
+        if (!await HasHelpRequestLocationColumnAsync(context))
+        {
+            await context.Database.ExecuteSqlRawAsync(
+                "ALTER TABLE HelpRequests ADD COLUMN Location TEXT NULL;");
+        }
 
         await context.Database.ExecuteSqlRawAsync(
             """
@@ -91,6 +98,41 @@ public static class RequestSchemaInitializer
                 if (string.Equals(
                     reader.GetString(1),
                     "RequestId",
+                    StringComparison.OrdinalIgnoreCase))
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+        finally
+        {
+            if (openedConnection)
+                await context.Database.CloseConnectionAsync();
+        }
+    }
+
+    private static async Task<bool> HasHelpRequestLocationColumnAsync(
+        ApplicationDbContext context)
+    {
+        var connection = context.Database.GetDbConnection();
+        bool openedConnection = connection.State != System.Data.ConnectionState.Open;
+
+        if (openedConnection)
+            await context.Database.OpenConnectionAsync();
+
+        try
+        {
+            await using var command = connection.CreateCommand();
+            command.CommandText = "PRAGMA table_info('HelpRequests');";
+
+            await using var reader = await command.ExecuteReaderAsync();
+            while (await reader.ReadAsync())
+            {
+                if (string.Equals(
+                    reader.GetString(1),
+                    "Location",
                     StringComparison.OrdinalIgnoreCase))
                 {
                     return true;

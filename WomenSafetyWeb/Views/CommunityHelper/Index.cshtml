@@ -119,6 +119,10 @@
                         <div><h3>@request.SeekerName</h3><p>Community member</p></div>
                         <span class="request-status @statusClass">@statusText</span>
                     </div>
+                    @if (!string.IsNullOrWhiteSpace(request.Location))
+                    {
+                        <p class="request-description"><strong>Location:</strong> @request.Location</p>
+                    }
                     @if (!string.IsNullOrWhiteSpace(request.Description))
                     {
                         <p class="request-description">@request.Description</p>

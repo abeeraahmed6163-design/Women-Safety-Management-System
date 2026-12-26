@@ -33,17 +33,21 @@
     </section>
 
 <dialog id="dlg">
+  <form id="requestForm" asp-controller="SafetySeeker" asp-action="CreateRequest" method="post">
+  @Html.AntiForgeryToken()
   <h2>Send emergency alert</h2>
   <label for="type">Emergency type</label>
-  <select id="type"><option>Harassment</option><option>Being followed</option><option>Medical</option><option>Unsafe place</option><option>Cyber harassment</option><option>Other</option></select>
+  <select id="type" name="RequestType"><option>Harassment</option><option>Being followed</option><option>Medical</option><option>Unsafe place</option><option>Cyber harassment</option><option>Other</option></select>
   <label for="loc">Location</label>
-  <input id="loc" value="Gulberg III, Lahore">
+  <input id="loc" name="Location" value="Gulberg III, Lahore">
   <label for="desc">Description</label>
-  <textarea id="desc" rows="3" placeholder="What is happening?"></textarea>
+  <textarea id="desc" name="Description" rows="3" placeholder="What is happening?"></textarea>
   <label>Time</label>
   <input id="time" readonly aria-label="Time, set automatically">
+  <p id="requestMsg" class="sub" role="status" aria-live="polite"></p>
   <div class="row" style="margin-top:18px;justify-content:flex-end">
-    <button class="btn ghost" id="cancel">Cancel</button>
-    <button class="btn" id="send">Send alert</button>
+    <button type="button" class="btn ghost" id="cancel">Cancel</button>
+    <button type="submit" class="btn" id="send">Send alert</button>
   </div>
+  </form>
 </dialog>

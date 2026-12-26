@@ -66,6 +66,7 @@ BEGIN
         HelperId INT NULL,
         RequestType NVARCHAR(100) NOT NULL,
         Description NVARCHAR(500) NULL,
+        Location NVARCHAR(200) NULL,
         RequestDate DATETIME2 NOT NULL DEFAULT GETDATE(),
         Status NVARCHAR(30) NOT NULL DEFAULT 'Pending',
 
@@ -77,6 +78,13 @@ BEGIN
             FOREIGN KEY (HelperId)
             REFERENCES dbo.Users(UserId)
     );
+END
+GO
+
+IF COL_LENGTH('dbo.HelpRequests', 'Location') IS NULL
+BEGIN
+    ALTER TABLE dbo.HelpRequests
+    ADD Location NVARCHAR(200) NULL;
 END
 GO
 

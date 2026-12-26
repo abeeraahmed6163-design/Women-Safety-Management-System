@@ -1,6 +1,6 @@
 /* SafeHer seeker: shared logic for every seeker page.
    Works on any page: elements a page does not have are skipped.
-   Data is kept in the browser (localStorage) so pages stay in sync until the database is connected. */
+   Demo data is kept in the browser; help requests are submitted to the server. */
 var KEY = "safeher.seeker.v1";
 var reqs = [{id:"R-1042",date:"02 Dec 2026, 09:15",type:"Being followed",status:"Resolved",hName:"Sana Malik",hId:"H-21"},{id:"R-1017",date:"19 Nov 2026, 18:40",type:"Unsafe place",status:"Resolved",hName:"Hira Aslam",hId:"H-08"}];
 var helpers = [{id:"H-21",name:"Sana Malik",dist:"0.4 km",ph:"0300 1234567"},{id:"H-08",name:"Hira Aslam",dist:"0.9 km",ph:"0321 7654321"}];
@@ -21,6 +21,10 @@ var complaints = [];
       if (d.complaints) complaints = d.complaints;
     }
   } catch (e) {}
+  if(live&&!live.serverBacked&&live.status==="Pending"&&/^R-\d+$/.test(live.id||"")){
+    live.requestId=Number(live.id.slice(2));
+    live.serverBacked=true;
+  }
 })();
 function save(){
   try { localStorage.setItem(KEY, JSON.stringify({reqs:reqs, live:live, contacts:contacts, fbs:fbs, profile:profile, complaints:complaints})); } catch (e) {}
@@ -35,25 +39,45 @@ function mk(){
     focus:function(){}, showModal:function(){}, close:function(){}, scrollIntoView:function(){}};
 }
 var $ = function(i){ return document.getElementById(i) || stubs[i] || (stubs[i] = mk()); };
+var requestStatusUrl=document.body.getAttribute("data-request-status-url");
 
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function seekerStatusText(status,helperName){
+  if(status==="Pending")return "Waiting for a helper";
+  if(status==="Accepted")return helperName?"Accepted by "+helperName:"Accepted";
+  if(status==="InProgress")return "In progress";
+  if(status==="Completed")return "Completed";
+  return status;
+}
+function statusClass(status){
+  return status==="Completed"||status==="Resolved"?"ok":status==="Not fulfilled"?"bad":"warn";
+}
 function render(){
-  $("reqRows").innerHTML=reqs.filter(function(r){return r.status!=="Resolved"&&r.status!=="Not fulfilled"}).map(function(r){
-    var ok=r.status==="Resolved";
-    return "<tr><td>"+r.id+"</td><td>"+r.date+"</td><td>"+esc(r.type)+"</td><td><span class='tag "+(ok?"ok":"warn")+"'>"+r.status+"</span></td><td>"+"<div class='acts'><button class='btn' data-res='"+r.id+"'>Mark resolved</button><button class='btn ghost' data-pend='"+r.id+"'>Pending</button><button class='btn ghost' data-nf='"+r.id+"'>Not fulfilled</button></div></td></tr>";
+  $("reqRows").innerHTML=reqs.filter(function(r){return r.status!=="Resolved"&&r.status!=="Not fulfilled"&&!(r.serverBacked&&r.status==="Completed")}).map(function(r){
+    var status=r.serverBacked?seekerStatusText(r.status,r.hName):r.status;
+    var actions=r.serverBacked?"":"<div class='acts'><button class='btn' data-res='"+r.id+"'>Mark resolved</button><button class='btn ghost' data-pend='"+r.id+"'>Pending</button><button class='btn ghost' data-nf='"+r.id+"'>Not fulfilled</button></div>";
+    return "<tr><td>"+r.id+"</td><td>"+r.date+"</td><td>"+esc(r.type)+"</td><td><span class='tag "+statusClass(r.status)+"'>"+esc(status)+"</span></td><td>"+actions+"</td></tr>";
   }).join("");
   if(!$("reqRows").innerHTML)$("reqRows").innerHTML="<tr><td colspan='5' class='empty'>No active requests.</td></tr>";
   $("reqRowsHome").innerHTML=$("reqRows").innerHTML;
-  $("histRows").innerHTML=reqs.filter(function(r){return r.status==="Resolved"||r.status==="Not fulfilled"}).map(function(r){return "<tr><td>"+r.id+"</td><td>"+r.date+"</td><td>"+esc(r.type)+"</td><td>"+esc(r.hName||"-")+"</td><td>"+(r.hId||"-")+"</td><td><span class='tag "+(r.status==="Resolved"?"ok":"bad")+"'>"+r.status+"</span></td></tr>"}).join("")||"<tr><td colspan='6' class='empty'>No past requests yet.</td></tr>";
+  $("histRows").innerHTML=reqs.filter(function(r){return r.status==="Resolved"||r.status==="Not fulfilled"||(r.serverBacked&&r.status==="Completed")}).map(function(r){return "<tr><td>"+r.id+"</td><td>"+r.date+"</td><td>"+esc(r.type)+"</td><td>"+esc(r.hName||"-")+"</td><td>"+(r.hId||"-")+"</td><td><span class='tag "+statusClass(r.status)+"'>"+esc(seekerStatusText(r.status,r.hName))+"</span></td></tr>"}).join("")||"<tr><td colspan='6' class='empty'>No past requests yet.</td></tr>";
   $("cList").innerHTML=contacts.map(function(c,i){return "<div class='crow'><div><strong>"+esc(c.name)+"</strong> <span class='tag'>"+c.rel+"</span><br><span class='sub'>"+esc(c.phone)+"</span></div><button class='btn ghost' data-del='"+i+"'>Remove</button></div>"}).join("")||"<p class='empty'>No contacts yet. Add someone you trust.</p>";
   $("pContacts").innerHTML=contacts.map(function(c){return "<div class='crow'><div><strong>"+esc(c.name)+"</strong> <span class='tag'>"+esc(c.rel)+"</span><br><span class='sub'>"+esc(c.phone)+"</span></div></div>"}).join("")||"<p class='empty'>No emergency contacts added yet.</p>";
   if(live){
-    var done=live.status==="Resolved"||live.status==="Not fulfilled",nf=live.status==="Not fulfilled";
-    var hl=helpers.map(function(h,i){var st=nf?"Not fulfilled":done?"Resolved":(i===0?"On the way":"Notified");return "<div class='lr'><span>"+h.id+" · "+h.name+" · "+h.dist+"</span><span class='tag "+(nf?"bad":done?"ok":"warn")+"'>"+st+"</span></div>"}).join("");
+    var done=live.status==="Resolved"||live.status==="Not fulfilled"||live.status==="Completed",nf=live.status==="Not fulfilled";
+    var liveStatus=live.serverBacked?seekerStatusText(live.status,live.helperName):live.status;
+    var liveStatusClass=statusClass(live.status);
+    var hl=live.serverBacked
+      ?"<div class='lr'><span>"+(live.helperName?esc(live.helperName):"Helper assignment")+"</span><span class='tag "+liveStatusClass+"'>"+(live.helperName?esc(liveStatus):"Waiting for a helper")+"</span></div>"
+      :helpers.map(function(h,i){var st=nf?"Not fulfilled":done?"Resolved":live.status==="Pending"?"Waiting for a helper":(i===0?"On the way":"Notified");return "<div class='lr'><span>"+h.id+" · "+h.name+" · "+h.dist+"</span><span class='tag "+(nf?"bad":done?"ok":"warn")+"'>"+st+"</span></div>"}).join("");
     var nowTips=(TIPS[live.type]||TIPS.Other).now.slice(0,3).map(function(t){return "<li>"+t+"</li>"}).join("");
-    $("liveBody").innerHTML="<div class='lalert"+(nf?" bad":done?" ok":"")+"'><div class='lhead'><span class='ltitle'>"+(done?"":"<span class='dot'></span>")+"Live alert</span><span class='tag "+(nf?"bad":done?"ok":"warn")+"'>"+live.status+"</span></div><p class='lact'>"+(nf?"Request not fulfilled":done?"Issue resolved":live.status==="Pending"?"Action: waiting for a helper":"Action: helpers notified")+"</p><p class='sub'>Type: "+esc(live.type)+"</p><p class='sub'>Location: "+esc(live.loc)+"</p><p class='sub'>Description: "+esc(live.desc||"No details added")+"</p>"+hl+(done?"<p class='sub' style='margin-top:8px'>Moved to Request history with helper details.</p>":"<div class='ltips'><strong>What to do now</strong><ul>"+nowTips+"</ul></div>")+"</div>";
-    $("helperRows").innerHTML=helpers.map(function(h,i){
-      var st=nf?"Not fulfilled":done?"Resolved":(i===0?"On the way":"Notified");
+    var actionText=live.serverBacked?liveStatus:nf?"Request not fulfilled":done?"Issue resolved":live.status==="Pending"?"Action: waiting for a helper":"Action: helpers notified";
+    var latestUpdate=live.latestUpdate?"<p class='sub'>Latest update: "+esc(live.latestUpdate)+"</p>":"";
+    $("liveBody").innerHTML="<div class='lalert"+(nf?" bad":done?" ok":"")+"'><div class='lhead'><span class='ltitle'>"+(done?"":"<span class='dot'></span>")+"Live alert</span><span class='tag "+liveStatusClass+"'>"+esc(liveStatus)+"</span></div><p class='lact'>"+esc(actionText)+"</p><p class='sub'>Type: "+esc(live.type)+"</p><p class='sub'>Location: "+esc(live.loc)+"</p><p class='sub'>Description: "+esc(live.desc||"No details added")+"</p>"+latestUpdate+hl+(done?"<p class='sub' style='margin-top:8px'>Moved to Request history with helper details.</p>":"<div class='ltips'><strong>What to do now</strong><ul>"+nowTips+"</ul></div>")+"</div>";
+    $("helperRows").innerHTML=live.serverBacked
+      ?"<tr><td>-</td><td>"+(live.helperName?esc(live.helperName):"-")+"</td><td>-</td><td>-</td><td><span class='tag "+liveStatusClass+"'>"+esc(live.helperName?liveStatus:"Waiting for a helper")+"</span></td></tr>"
+      :helpers.map(function(h,i){
+      var st=nf?"Not fulfilled":done?"Resolved":live.status==="Pending"?"Waiting for a helper":(i===0?"On the way":"Notified");
       return "<tr><td>"+h.id+"</td><td>"+h.name+"</td><td>"+h.dist+"</td><td>"+h.ph+"</td><td><span class='tag "+(nf?"bad":done?"ok":"warn")+"'>"+st+"</span></td></tr>";
     }).join("");
     $("helperRowsHome").innerHTML=$("helperRows").innerHTML;
@@ -62,16 +86,74 @@ function render(){
 var _render = render; render = function(){ _render(); save(); };
 $("sosBtn").onclick=function(){
   $("time").value=new Date().toLocaleString("en-GB",{dateStyle:"medium",timeStyle:"short"});
+  $("requestMsg").textContent="";
   $("dlg").showModal();
 };
 $("cancel").onclick=function(){$("dlg").close()};
-$("send").onclick=function(){
-  var id="R-"+(1043+reqs.length-2);
-  live={id:id,loc:$("loc").value,desc:$("desc").value,type:$("type").value,status:"Active"};tipType=$("type").value;renderTips();
-  reqs.unshift({id:id,date:new Date().toLocaleString("en-GB",{day:"2-digit",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit"}),type:$("type").value,status:"Active",hName:helpers[0].name,hId:helpers[0].id});
-  $("desc").value="";$("dlg").close();render();
-  $("live").scrollIntoView({behavior:"smooth"});
-};
+$("requestForm").addEventListener("submit",async function(e){
+  e.preventDefault();
+  var send=$("send"),msg=$("requestMsg");
+  send.disabled=true;
+  msg.textContent="Sending your request...";
+  try{
+    var response=await fetch(this.action,{method:"POST",body:new FormData(this),headers:{Accept:"application/json"}});
+    if(!response.ok){
+      var problem=await response.json().catch(function(){return null});
+      var errors=problem&&problem.errors
+        ?Object.keys(problem.errors).map(function(key){return problem.errors[key].join(" ")}).join(" ")
+        :"";
+      throw new Error(errors||(problem&&problem.title)||"Could not send your request. Please try again.");
+    }
+    if(response.redirected||(response.headers.get("content-type")||"").indexOf("json")<0){
+      throw new Error("Please sign in before sending a help request.");
+    }
+    var request=await response.json();
+    var id="R-"+request.requestId;
+    var date=new Date(request.requestDate).toLocaleString("en-GB",{day:"2-digit",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit"});
+    live={id:id,requestId:request.requestId,serverBacked:true,loc:request.location,desc:request.description,type:request.requestType,status:request.status};
+    tipType=request.requestType;renderTips();
+    reqs.unshift({id:id,requestId:request.requestId,serverBacked:true,date:date,type:request.requestType,status:"Pending",hName:"-",hId:"-"});
+    $("desc").value="";
+    $("dlg").close();render();
+    $("live").scrollIntoView({behavior:"smooth"});
+    refreshRequestStatus();
+  }catch(error){
+    msg.textContent=error.message||"Could not send your request. Please try again.";
+  }finally{
+    send.disabled=false;
+  }
+});
+var requestStatusSyncing=false,requestStatusTimer=null;
+async function refreshRequestStatus(){
+  if(requestStatusSyncing||!live||!live.serverBacked||!live.requestId||!requestStatusUrl)return;
+  requestStatusSyncing=true;
+  try{
+    var response=await fetch(requestStatusUrl+"?requestId="+encodeURIComponent(live.requestId),{headers:{Accept:"application/json"}});
+    if(!response.ok||response.redirected){
+      if(response.status===401||response.status===404||response.redirected)window.clearInterval(requestStatusTimer);
+      throw new Error("The request status could not be refreshed.");
+    }
+    var latest=await response.json();
+    var changed=live.status!==latest.status||live.helperName!==latest.helperName||live.latestUpdate!==latest.latestUpdate;
+    live.status=latest.status;
+    live.helperName=latest.helperName;
+    live.latestUpdate=latest.latestUpdate;
+    reqs.forEach(function(request){
+      if(request.requestId===latest.requestId||request.id===live.id){
+        request.serverBacked=true;
+        request.requestId=latest.requestId;
+        request.status=latest.status;
+        request.hName=latest.helperName||"-";
+      }
+    });
+    if(changed)render();
+    if(latest.status==="Completed")window.clearInterval(requestStatusTimer);
+  }catch(error){
+    console.error("Unable to refresh the help request status.",error);
+  }finally{
+    requestStatusSyncing=false;
+  }
+}
 document.addEventListener("click",function(e){
   var a=e.target;if(!a||!a.getAttribute)return;
   var map={"data-res":"Resolved","data-pend":"Pending","data-nf":"Not fulfilled"},id=null,st=null;
@@ -180,3 +262,5 @@ renderComplaints();
 renderFb();
 render();
 applyProfile();
+refreshRequestStatus();
+requestStatusTimer=window.setInterval(refreshRequestStatus,5000);

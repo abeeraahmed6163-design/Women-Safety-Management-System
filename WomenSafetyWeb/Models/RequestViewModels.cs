@@ -2,6 +2,20 @@ using System.ComponentModel.DataAnnotations;
 
 namespace WomenSafetyWeb.Models;
 
+public class CreateHelpRequestViewModel
+{
+    [Required]
+    [StringLength(100)]
+    public string RequestType { get; set; } = string.Empty;
+
+    [Required]
+    [StringLength(200)]
+    public string Location { get; set; } = string.Empty;
+
+    [StringLength(500)]
+    public string? Description { get; set; }
+}
+
 public class HelperDashboardViewModel
 {
     public string HelperName { get; set; } = string.Empty;
@@ -26,6 +40,8 @@ public class HelperRequestViewModel
     public string RequestType { get; set; } = string.Empty;
 
     public string? Description { get; set; }
+
+    public string? Location { get; set; }
 
     public string SeekerName { get; set; } = string.Empty;
 
