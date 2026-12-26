@@ -116,6 +116,19 @@
             cursor: pointer;
         }
 
+        .decision-form { display: flex; flex-wrap: wrap; gap: 6px; }
+        .decision-button {
+            padding: 7px 10px;
+            border: 0;
+            border-radius: 6px;
+            background: #B58DAF;
+            color: white;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+        .decision-button.secondary { background: #6C757D; }
+        .decision-button.keep { background: #47745A; }
+
         .empty-message {
             text-align: center;
             color: var(--safeher-muted);
@@ -210,13 +223,16 @@
                     <thead>
                         <tr>
                             <th>Reporter</th>
+                            <th>Reported user</th>
                             <th>Contact</th>
                             <th>Category</th>
-                            <th>Location</th>
+                            <th>Subject</th>
+                            <th>Request ID</th>
                             <th>Description</th>
                             <th>Date</th>
                             <th>Status</th>
                             <th>Update</th>
+                            <th>Decision</th>
                         </tr>
                     </thead>
 
@@ -233,11 +249,25 @@
 
                             <tr>
                                 <td>@(report.Reporter?.FullName ?? "Unknown")</td>
+                                <td>
+                                    @if (report.ReportedUser != null)
+                                    {
+                                        @report.ReportedUser.FullName
+                                        <small>(user #@report.ReportedUser.UserId)</small>
+                                    }
+                                    else
+                                    {
+                                        <span>Not specified</span>
+                                    }
+                                </td>
                                 <td>@(report.Reporter?.PhoneNumber ?? "Not available")</td>
                                 <td>@report.Category</td>
-                                <td>@report.Location</td>
+                                <td>@(report.Subject ?? "-")</td>
+                                <td>@(string.IsNullOrWhiteSpace(report.RequestReference)
+                                    ? (string.IsNullOrWhiteSpace(report.Location) ? "-" : report.Location)
+                                    : report.RequestReference)</td>
                                 <td>@report.Description</td>
-                                <td>@report.ReportDate.ToString("dd MMM yyyy")</td>
+                                <td>@report.ReportDate.ToLocalTime().ToString("dd MMM yyyy")</td>
                                 <td>
                                     <span class="report-status @statusClass">
                                         @report.Status
@@ -269,13 +299,34 @@
                                         </button>
                                     </form>
                                 </td>
+                                <td>
+                                    <form method="post" action="/Admin/ResolveReport" class="decision-form">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="reportId" value="@report.ReportId" />
+                                        @if (report.ReportedUser != null)
+                                        {
+                                            <button type="submit" name="decision" value="BlockReportedUser"
+                                                    class="decision-button">
+                                                Block reported user
+                                            </button>
+                                        }
+                                        <button type="submit" name="decision" value="BlockReporter"
+                                                class="decision-button secondary">
+                                            Block reporter
+                                        </button>
+                                        <button type="submit" name="decision" value="KeepBoth"
+                                                class="decision-button keep">
+                                            Keep both active
+                                        </button>
+                                    </form>
+                                </td>
                             </tr>
                         }
                     }
                     else
                     {
                         <tr>
-                            <td colspan="8" class="empty-message">
+                            <td colspan="11" class="empty-message">
                                 No reports available in the database.
                             </td>
                         </tr>

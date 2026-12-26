@@ -1,4 +1,5 @@
 
+using System.Security.Claims;
 using WomenSafetyWeb.Services;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.AspNetCore.Authentication.Cookies;
@@ -51,6 +52,27 @@ builder.Services.AddAuthentication(
 
     options.ExpireTimeSpan = TimeSpan.FromHours(2);
     options.SlidingExpiration = true;
+    options.Events.OnValidatePrincipal = async context =>
+    {
+        string? userIdValue = context.Principal?
+            .FindFirst(ClaimTypes.NameIdentifier)?.Value;
+
+        if (!int.TryParse(userIdValue, out int userId))
+        {
+            context.RejectPrincipal();
+            return;
+        }
+
+        var dbContext = context.HttpContext.RequestServices
+            .GetRequiredService<ApplicationDbContext>();
+        bool userCanSignIn = await dbContext.Users
+            .AsNoTracking()
+            .AnyAsync(user =>
+                user.UserId == userId && !user.IsBlocked);
+
+        if (!userCanSignIn)
+            context.RejectPrincipal();
+    };
 });
 
 builder.Services.AddAuthorization();

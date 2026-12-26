@@ -184,6 +184,13 @@ namespace WomenSafetyWeb.Controllers
                 return View();
             }
 
+            if (user.IsBlocked)
+            {
+                ViewBag.ErrorMessage =
+                    "This account has been blocked. Please contact support.";
+                return View();
+            }
+
             if (!_emailService.IsConfigured)
             {
                 ViewBag.ErrorMessage =

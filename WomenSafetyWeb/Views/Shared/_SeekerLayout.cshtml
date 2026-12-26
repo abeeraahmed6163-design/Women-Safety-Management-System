@@ -21,7 +21,9 @@
         #complaintDlg{width:min(92vw,460px)}
     </style>
 </head>
-<body class="site-theme seeker-related" data-request-status-url="@Url.Action("GetRequestStatus", "SafetySeeker")">
+<body class="site-theme seeker-related"
+      data-request-status-url="@Url.Action("GetRequestStatus", "SafetySeeker")"
+      data-report-users-url="@Url.Action("ReportableUsers", "SafetySeeker")">
 <header>
     <button class="burger" id="burger" aria-label="Open menu" aria-expanded="false" aria-controls="sideNav"><span></span><span></span><span></span></button>
     <span class="brand">SafeHer</span>
@@ -60,27 +62,38 @@
 <dialog id="complaintDlg" aria-labelledby="cmpTitle">
     <h2 id="cmpTitle">Submit a complaint</h2>
     <p class="sub" style="margin-bottom:12px">Tell us what went wrong. Our team will review it.</p>
-    <label for="cmpType">Complaint type</label>
-    <select id="cmpType">
-        <option>Helper behaviour</option>
-        <option>Helper did not arrive</option>
-        <option>Delay in response</option>
-        <option>App problem</option>
-        <option>Other</option>
-    </select>
-    <label for="cmpRef">Request ID (optional)</label>
-    <input id="cmpRef" placeholder="e.g. R-1042">
-    <label for="cmpHelper">Helper ID (optional)</label>
-    <input id="cmpHelper" placeholder="e.g. H-21">
-    <label for="cmpSubject">Subject</label>
-    <input id="cmpSubject" maxlength="80" placeholder="Short title">
-    <label for="cmpDesc">Description</label>
-    <textarea id="cmpDesc" rows="4" placeholder="What happened?"></textarea>
-    <p class="sub" id="cmpMsg" role="status"></p>
-    <div class="row" style="margin-top:18px;justify-content:flex-end">
-        <button type="button" class="btn ghost" id="cmpCancel">Cancel</button>
-        <button type="button" class="btn" id="cmpSend">Submit complaint</button>
-    </div>
+    <form asp-controller="SafetySeeker"
+          asp-action="CreateComplaint"
+          method="post"
+          id="complaintForm">
+        @Html.AntiForgeryToken()
+        <label for="cmpReportedUser">User you are reporting</label>
+        <select id="cmpReportedUser" name="ReportedUserId" required disabled>
+            <option value="">Loading users...</option>
+        </select>
+        <label for="cmpType">Complaint type</label>
+        <select id="cmpType" name="Category" required>
+            <option value="Helper behaviour">Helper behaviour</option>
+            <option value="Helper did not arrive">Helper did not arrive</option>
+            <option value="Delay in response">Delay in response</option>
+            <option value="User conduct">User conduct</option>
+            <option value="Safety concern">Safety concern</option>
+            <option value="App problem">App problem</option>
+            <option value="Other">Other</option>
+        </select>
+        <label for="cmpRef">Request ID (optional)</label>
+        <input id="cmpRef" name="RequestReference" maxlength="50" placeholder="e.g. 1042">
+        <label for="cmpSubject">Subject</label>
+        <input id="cmpSubject" name="Subject" maxlength="80" placeholder="Short title" required>
+        <label for="cmpDesc">Description</label>
+        <textarea id="cmpDesc" name="Description" rows="4" maxlength="1000"
+                  placeholder="What happened?" required></textarea>
+        <p class="sub" id="cmpMsg" role="status"></p>
+        <div class="row" style="margin-top:18px;justify-content:flex-end">
+            <button type="button" class="btn ghost" id="cmpCancel">Cancel</button>
+            <button type="submit" class="btn" id="cmpSend">Submit complaint</button>
+        </div>
+    </form>
 </dialog>
 
 <script src="~/js/seeker-core.js" asp-append-version="true"></script>

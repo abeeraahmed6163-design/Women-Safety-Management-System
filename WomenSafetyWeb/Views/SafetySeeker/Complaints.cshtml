@@ -1,3 +1,5 @@
+@model List<WomenSafetyWeb.Models.Report>
+
 @{
     ViewData["Title"] = "Complaints";
     Layout = "_SeekerLayout";
@@ -8,8 +10,36 @@
     <h2 style="margin:0">Complaints</h2>
     <button type="button" class="btn" id="newCmp">New complaint</button>
   </div>
+  @if (TempData["ComplaintSuccess"] != null)
+  {
+    <p role="status">@TempData["ComplaintSuccess"]</p>
+  }
+  @if (TempData["ComplaintError"] != null)
+  {
+    <p role="alert">@TempData["ComplaintError"]</p>
+  }
   <div class="scroll"><table>
-    <thead><tr><th>Complaint ID</th><th>Date</th><th>Type</th><th>Subject</th><th>Request / Helper</th><th>Status</th></tr></thead>
-    <tbody id="cmpRows"></tbody>
+    <thead><tr><th>Complaint ID</th><th>Date</th><th>Type</th><th>Subject</th><th>Reported user</th><th>Request ID</th><th>Status</th></tr></thead>
+    <tbody>
+      @if (Model.Count > 0)
+      {
+        @foreach (var report in Model)
+        {
+          <tr>
+            <td>#@report.ReportId</td>
+            <td>@report.ReportDate.ToLocalTime().ToString("dd MMM yyyy, HH:mm")</td>
+            <td>@report.Category</td>
+            <td>@report.Subject</td>
+            <td>@(report.ReportedUser?.FullName ?? "Not specified")</td>
+            <td>@(report.RequestReference ?? "-")</td>
+            <td>@report.Status</td>
+          </tr>
+        }
+      }
+      else
+      {
+        <tr><td colspan="7" class="empty">No complaints yet.</td></tr>
+      }
+    </tbody>
   </table></div>
 </section>

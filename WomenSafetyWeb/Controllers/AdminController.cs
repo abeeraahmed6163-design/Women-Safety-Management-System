@@ -1,4 +1,5 @@
 
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using WomenSafetyWeb.Data;
@@ -9,6 +10,7 @@ using System.Threading.Tasks;
 
 namespace WomenSafetyWeb.Controllers
 {
+    [Authorize(Roles = "Admin")]
     public class AdminController : Controller
     {
         private readonly ApplicationDbContext _context;
@@ -33,7 +35,24 @@ namespace WomenSafetyWeb.Controllers
             ViewBag.TotalReports =
                 await _context.Reports.CountAsync();
 
+            ViewBag.PendingReports =
+                await _context.Reports.CountAsync(
+                    report => report.Status == "Pending");
+
             return View();
+        }
+
+        [HttpGet("/Admin/PendingReportCount")]
+        [ResponseCache(
+            Duration = 0,
+            Location = ResponseCacheLocation.None,
+            NoStore = true)]
+        public async Task<IActionResult> PendingReportCount()
+        {
+            int pendingReports = await _context.Reports.CountAsync(
+                report => report.Status == "Pending");
+
+            return Json(new { pendingReports });
         }
 
         // HELPER APPLICATIONS
@@ -98,6 +117,7 @@ namespace WomenSafetyWeb.Controllers
         {
             var reports = await _context.Reports
                 .Include(r => r.Reporter)
+                .Include(r => r.ReportedUser)
                 .OrderByDescending(r => r.ReportDate)
                 .ToListAsync();
 
@@ -244,6 +264,55 @@ namespace WomenSafetyWeb.Controllers
 
                 await _context.SaveChangesAsync();
             }
+
+            return RedirectToAction(nameof(Reports));
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> ResolveReport(
+            int reportId,
+            string decision)
+        {
+            var report = await _context.Reports
+                .Include(item => item.Reporter)
+                .Include(item => item.ReportedUser)
+                .FirstOrDefaultAsync(item => item.ReportId == reportId);
+
+            if (report == null)
+                return NotFound();
+
+            switch (decision)
+            {
+                case "KeepBoth":
+                    if (report.Reporter != null)
+                        report.Reporter.IsBlocked = false;
+                    if (report.ReportedUser != null)
+                        report.ReportedUser.IsBlocked = false;
+                    report.AdminRemarks = "Both users kept active.";
+                    break;
+
+                case "BlockReporter":
+                    if (report.Reporter == null)
+                        return NotFound();
+                    report.Reporter.IsBlocked = true;
+                    report.AdminRemarks = "The reporting user was blocked.";
+                    break;
+
+                case "BlockReportedUser":
+                    if (report.ReportedUser == null)
+                        return BadRequest();
+                    report.ReportedUser.IsBlocked = true;
+                    report.AdminRemarks = "The reported user was blocked.";
+                    break;
+
+                default:
+                    return BadRequest();
+            }
+
+            report.Status = "Resolved";
+            report.ReviewedAt = DateTime.Now;
+            await _context.SaveChangesAsync();
 
             return RedirectToAction(nameof(Reports));
         }

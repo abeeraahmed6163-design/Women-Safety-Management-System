@@ -11,9 +11,17 @@ public class Report
 
     public int ReporterId { get; set; }
 
+    public int? ReportedUserId { get; set; }
+
     [Required]
     [MaxLength(100)]
     public string Category { get; set; } = string.Empty;
+
+    [MaxLength(80)]
+    public string? Subject { get; set; }
+
+    [MaxLength(50)]
+    public string? RequestReference { get; set; }
 
     [Required]
     [MaxLength(250)]
@@ -35,4 +43,6 @@ public class Report
     public DateTime? ReviewedAt { get; set; }
 
     public User? Reporter { get; set; }
+
+    public User? ReportedUser { get; set; }
 }

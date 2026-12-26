@@ -33,7 +33,8 @@ and marks accepted requests complete. Seekers can rate their own completed
 requests once, with a rating from 1 to 5. Helper dashboards and community
 feedback show averages from saved ratings.
 
-Development SQLite startup creates or adds the request and feedback schema
-automatically. For SQL Server, run `Database/SafeHer_Database_Setup.sql` against
-the application database to create `RequestUpdates` and add the request-linked
-feedback column and uniqueness constraint.
+Development SQLite startup creates or updates the request, feedback, and
+complaint schema automatically. For SQL Server, run
+`Database/SafeHer_Database_Setup.sql` against the application database after
+pulling schema changes. It adds the complaint target/subject fields and the
+blocked-user flag as well as the request and feedback schema.

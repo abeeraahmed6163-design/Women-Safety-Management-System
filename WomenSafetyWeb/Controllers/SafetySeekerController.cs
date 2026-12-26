@@ -125,6 +125,115 @@ namespace WomenSafetyWeb.Controllers
             return request == null ? NotFound() : Ok(request);
         }
 
+        [Authorize]
+        [HttpGet]
+        [ResponseCache(
+            Duration = 0,
+            Location = ResponseCacheLocation.None,
+            NoStore = true)]
+        public async Task<IActionResult> ReportableUsers()
+        {
+            if (!int.TryParse(
+                User.FindFirstValue(ClaimTypes.NameIdentifier),
+                out int reporterId))
+            {
+                return Challenge();
+            }
+
+            var users = await _context.Users
+                .AsNoTracking()
+                .Where(user => user.UserId != reporterId)
+                .OrderBy(user => user.FullName)
+                .Select(user => new
+                {
+                    user.UserId,
+                    user.FullName
+                })
+                .ToListAsync();
+
+            return Ok(users);
+        }
+
+        [Authorize]
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> CreateComplaint(
+            ComplaintSubmissionViewModel model)
+        {
+            string[] allowedCategories =
+            [
+                "Helper behaviour",
+                "Helper did not arrive",
+                "Delay in response",
+                "User conduct",
+                "Safety concern",
+                "App problem",
+                "Other"
+            ];
+
+            model.Category = model.Category?.Trim() ?? string.Empty;
+            model.Subject = model.Subject?.Trim() ?? string.Empty;
+            model.RequestReference = string.IsNullOrWhiteSpace(
+                model.RequestReference)
+                    ? null
+                    : model.RequestReference.Trim();
+            model.Description = model.Description?.Trim() ?? string.Empty;
+
+            if (!allowedCategories.Contains(
+                model.Category,
+                StringComparer.Ordinal))
+            {
+                ModelState.AddModelError(
+                    nameof(model.Category),
+                    "Choose a valid complaint type.");
+            }
+
+            if (!ModelState.IsValid)
+            {
+                TempData["ComplaintError"] =
+                    "Please complete all required complaint fields.";
+                return RedirectToAction(nameof(Complaints));
+            }
+
+            if (!int.TryParse(
+                User.FindFirstValue(ClaimTypes.NameIdentifier),
+                out int reporterId))
+            {
+                return Challenge();
+            }
+
+            var reportedUser = await _context.Users
+                .SingleOrDefaultAsync(user =>
+                    user.UserId == model.ReportedUserId);
+
+            if (reportedUser == null || reportedUser.UserId == reporterId)
+            {
+                TempData["ComplaintError"] =
+                    "Choose another valid user to report.";
+                return RedirectToAction(nameof(Complaints));
+            }
+
+            var report = new Report
+            {
+                ReporterId = reporterId,
+                ReportedUserId = reportedUser.UserId,
+                Category = model.Category,
+                Subject = model.Subject,
+                RequestReference = model.RequestReference,
+                Location = string.Empty,
+                Description = model.Description,
+                ReportDate = DateTime.Now,
+                Status = "Pending"
+            };
+
+            _context.Reports.Add(report);
+            await _context.SaveChangesAsync();
+
+            TempData["ComplaintSuccess"] =
+                $"Complaint #{report.ReportId} was sent to the admin for review.";
+            return RedirectToAction(nameof(Complaints));
+        }
+
         public IActionResult Index() => View();
         public IActionResult MyRequests() => View();
         public IActionResult HelperStatus() => View();
@@ -134,6 +243,25 @@ namespace WomenSafetyWeb.Controllers
         public IActionResult RequestHistory() => View();
         public IActionResult EmergencyHelpline() => View();
         public IActionResult Feedback() => View();
-        public IActionResult Complaints() => View();
+
+        [Authorize]
+        public async Task<IActionResult> Complaints()
+        {
+            if (!int.TryParse(
+                User.FindFirstValue(ClaimTypes.NameIdentifier),
+                out int reporterId))
+            {
+                return Challenge();
+            }
+
+            var reports = await _context.Reports
+                .AsNoTracking()
+                .Include(report => report.ReportedUser)
+                .Where(report => report.ReporterId == reporterId)
+                .OrderByDescending(report => report.ReportDate)
+                .ToListAsync();
+
+            return View(reports);
+        }
     }
 }

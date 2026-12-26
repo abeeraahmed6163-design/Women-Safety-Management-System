@@ -7,6 +7,7 @@
     int pendingApplications = ViewBag.PendingApplications ?? 0;
     int totalRequests = ViewBag.TotalRequests ?? 0;
     int totalReports = ViewBag.TotalReports ?? 0;
+    int pendingReports = ViewBag.PendingReports ?? 0;
 }
 
 <!DOCTYPE html>
@@ -55,7 +56,7 @@
 
                 <a href="/Admin/Reports" class="sidebar-link">
                     <span class="nav-icon">▤</span>
-                    <span>Reports</span>
+                    <span id="pendingReportNav">Reports (@pendingReports pending)</span>
                 </a>
 
             </nav>
@@ -108,6 +109,9 @@
 
             </section>
 
+            <p id="pendingReportNotice" class="welcome-description"
+               role="status" aria-live="polite" hidden></p>
+
             <section class="stats-grid">
 
                 <article class="stat-card">
@@ -139,11 +143,11 @@
 
                 <article class="stat-card">
                     <div class="stat-top">
-                        <span class="stat-label">TOTAL REPORTS</span>
+                        <span class="stat-label">PENDING COMPLAINTS</span>
                         <span class="stat-icon">▤</span>
                     </div>
-                    <h2>@totalReports</h2>
-                    <p>Reports submitted by community members</p>
+                    <h2 id="pendingComplaintCount">@pendingReports</h2>
+                    <p>Complaints awaiting admin review</p>
                 </article>
 
             </section>
@@ -234,7 +238,7 @@
                             <span class="activity-dot green-dot"></span>
                             <div class="activity-details">
                                 <strong>Community Reports</strong>
-                                <p>@totalReports report(s) recorded in the system.</p>
+                                <p>@pendingReports complaint(s) need review; @totalReports total report(s) recorded.</p>
                             </div>
                             <a href="/Admin/Reports" class="activity-time">View</a>
                         </div>
@@ -253,5 +257,45 @@
         </main>
 
     </div>
+    <script>
+        (function () {
+            var countElement = document.getElementById("pendingComplaintCount");
+            var navElement = document.getElementById("pendingReportNav");
+            var notice = document.getElementById("pendingReportNotice");
+
+            async function refreshPendingReports() {
+                try {
+                    var response = await fetch("/Admin/PendingReportCount", {
+                        cache: "no-store"
+                    });
+                    if (!response.ok) {
+                        throw new Error("Pending complaint status could not be refreshed.");
+                    }
+
+                    var result = await response.json();
+                    if (!Number.isInteger(result.pendingReports)) {
+                        throw new Error("Pending complaint response was invalid.");
+                    }
+
+                    countElement.textContent = result.pendingReports;
+                    navElement.textContent =
+                        "Reports (" + result.pendingReports + " pending)";
+                    notice.hidden = result.pendingReports === 0;
+                    notice.textContent = result.pendingReports === 0
+                        ? ""
+                        : result.pendingReports +
+                            " complaint(s) are awaiting your review.";
+                } catch (error) {
+                    notice.hidden = false;
+                    notice.textContent =
+                        "Pending complaint status could not be refreshed.";
+                    console.error(error);
+                }
+            }
+
+            refreshPendingReports();
+            window.setInterval(refreshPendingReports, 30000);
+        })();
+    </script>
 </body>
 </html>

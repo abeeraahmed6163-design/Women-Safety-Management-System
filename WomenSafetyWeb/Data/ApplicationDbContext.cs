@@ -134,12 +134,22 @@ namespace WomenSafetyWeb.Data
                 .OnDelete(DeleteBehavior.Restrict);
 
             modelBuilder.Entity<Report>()
+                .HasOne(r => r.ReportedUser)
+                .WithMany()
+                .HasForeignKey(r => r.ReportedUserId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            modelBuilder.Entity<Report>()
                 .HasIndex(r => r.Status)
                 .HasDatabaseName("IX_Reports_Status");
 
             modelBuilder.Entity<Report>()
                 .HasIndex(r => r.ReporterId)
                 .HasDatabaseName("IX_Reports_ReporterId");
+
+            modelBuilder.Entity<Report>()
+                .HasIndex(r => r.ReportedUserId)
+                .HasDatabaseName("IX_Reports_ReportedUserId");
         }
     }
 }

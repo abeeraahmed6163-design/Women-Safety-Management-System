@@ -8,7 +8,6 @@ var live = null;
 var contacts = [{name:"Amma",phone:"0300 5551234",rel:"Mother"}];
 var fbs = [];
 var profile = {};
-var complaints = [];
 (function load(){
   try {
     var d = JSON.parse(localStorage.getItem(KEY) || "null");
@@ -18,7 +17,6 @@ var complaints = [];
       if (d.contacts) contacts = d.contacts;
       if (d.fbs) fbs = d.fbs;
       if (d.profile) profile = d.profile;
-      if (d.complaints) complaints = d.complaints;
     }
   } catch (e) {}
   if(live&&!live.serverBacked&&live.status==="Pending"&&/^R-\d+$/.test(live.id||"")){
@@ -27,7 +25,7 @@ var complaints = [];
   }
 })();
 function save(){
-  try { localStorage.setItem(KEY, JSON.stringify({reqs:reqs, live:live, contacts:contacts, fbs:fbs, profile:profile, complaints:complaints})); } catch (e) {}
+  try { localStorage.setItem(KEY, JSON.stringify({reqs:reqs, live:live, contacts:contacts, fbs:fbs, profile:profile})); } catch (e) {}
 }
 
 /* $(id) returns the element, or a harmless stand-in when the current page does not have it */
@@ -230,35 +228,38 @@ function applyProfile(){
 }
 if (live && TIPS[live.type]) { tipType = live.type; renderTips(); }
 
-/* ---- Complaints (header button, Complaints page and the form) ---- */
-var CMP_FIELDS = ["cmpRef", "cmpHelper", "cmpSubject", "cmpDesc"];
-function cmpReset(){
-  CMP_FIELDS.forEach(function(i){ $(i).value = ""; });
-  $("cmpType").selectedIndex = 0; $("cmpMsg").textContent = ""; $("cmpSend").disabled = false;
+/* ---- Complaints (submitted to and displayed from the server) ---- */
+var reportableUsersLoaded = false;
+function loadReportableUsers(){
+  if (reportableUsersLoaded) return;
+  var select = $("cmpReportedUser");
+  var usersUrl = document.body.getAttribute("data-report-users-url");
+  fetch(usersUrl, {headers:{"Accept":"application/json"}})
+    .then(function(response){
+      if (!response.ok) throw new Error("Unable to load users.");
+      return response.json();
+    })
+    .then(function(users){
+      select.innerHTML = "<option value=''>Choose a user</option>" + users.map(function(user){
+        return "<option value='"+user.userId+"'>"+esc(user.fullName)+" (user #"+user.userId+")</option>";
+      }).join("");
+      select.disabled = users.length === 0;
+      reportableUsersLoaded = true;
+      $("cmpMsg").textContent = users.length ? "" : "There are no other users to report.";
+    })
+    .catch(function(){
+      select.disabled = true;
+      $("cmpMsg").textContent = "Could not load users. Close the form and try again.";
+    });
 }
-function openCmp(){ $("cmpMsg").textContent = ""; $("complaintDlg").showModal(); }
-function renderComplaints(){
-  $("cmpRows").innerHTML = complaints.map(function(c){
-    return "<tr><td>"+c.id+"</td><td>"+c.date+"</td><td>"+esc(c.type)+"</td><td>"+esc(c.subject)+"</td><td>"+esc(c.ref||"-")+" / "+esc(c.helper||"-")+"</td><td><span class='tag warn'>"+c.status+"</span></td></tr>";
-  }).join("") || "<tr><td colspan='6' class='empty'>No complaints yet.</td></tr>";
-  save();
+function openCmp(){
+  $("cmpMsg").textContent = "";
+  $("complaintDlg").showModal();
+  loadReportableUsers();
 }
 $("complaintBtn").onclick = openCmp;
 $("newCmp").onclick = openCmp;
 $("cmpCancel").onclick = function(){ $("complaintDlg").close(); };
-$("cmpSend").onclick = function(){
-  var s = $("cmpSubject").value.trim(), d = $("cmpDesc").value.trim();
-  if (!s) { $("cmpSubject").focus(); $("cmpMsg").textContent = "Please add a short subject."; return; }
-  if (!d) { $("cmpDesc").focus(); $("cmpMsg").textContent = "Please describe what happened."; return; }
-  var id = "C-" + (2001 + complaints.length);
-  complaints.unshift({id:id, date:new Date().toLocaleString("en-GB",{day:"2-digit",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit"}),
-    type:$("cmpType").value, ref:$("cmpRef").value.trim(), helper:$("cmpHelper").value.trim(), subject:s, desc:d, status:"Submitted"});
-  renderComplaints();
-  $("cmpSend").disabled = true;
-  $("cmpMsg").textContent = "Thank you. Your complaint " + id + " was submitted.";
-  setTimeout(function(){ $("complaintDlg").close(); cmpReset(); }, 1400);
-};
-renderComplaints();
 renderFb();
 render();
 applyProfile();

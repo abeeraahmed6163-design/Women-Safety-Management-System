@@ -26,6 +26,10 @@
 <body class="site-theme">
     @{
         var isHomePage = ViewContext.RouteData.Values["controller"]?.ToString() == "Home";
+        var isAuthPage = ViewContext.RouteData.Values["controller"]?.ToString() == "Auth";
+        var authAction = ViewContext.RouteData.Values["action"]?.ToString();
+        var hidesAdminLogin = isAuthPage
+            && (authAction == "Login" || authAction == "Register");
     }
 
     <header>
@@ -100,15 +104,28 @@
                         }
                         else
                         {
-                            @if (!isHomePage)
+                            @if (isHomePage)
                             {
-                                <li class="nav-item ms-lg-3">
-                                    <a class="button button-outline"
-                                       asp-controller="Admin"
-                                       asp-action="Index">
-                                        Admin Login
+                                <li class="nav-item ms-lg-2">
+                                    <a class="button button-outline nav-login"
+                                       asp-controller="Auth"
+                                       asp-action="Login">
+                                        Login
                                     </a>
                                 </li>
+                            }
+                            else
+                            {
+                                @if (!hidesAdminLogin)
+                                {
+                                    <li class="nav-item ms-lg-3">
+                                        <a class="button button-outline"
+                                           asp-controller="Admin"
+                                           asp-action="Index">
+                                            Admin Login
+                                        </a>
+                                    </li>
+                                }
 
                                 <li class="nav-item ms-lg-2">
                                     <a class="button button-outline nav-login"

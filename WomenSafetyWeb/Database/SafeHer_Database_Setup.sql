@@ -31,6 +31,14 @@ BEGIN
 END
 GO
 
+IF COL_LENGTH('dbo.Users', 'IsBlocked') IS NULL
+BEGIN
+    ALTER TABLE dbo.Users
+    ADD IsBlocked BIT NOT NULL
+        CONSTRAINT DF_Users_IsBlocked DEFAULT 0 WITH VALUES;
+END
+GO
+
 -- =============================================
 -- 2. EMERGENCY CONTACTS TABLE
 -- =============================================
@@ -204,7 +212,65 @@ END
 GO
 
 -- =============================================
--- 6. INDEXES
+-- 6. REPORTS / COMPLAINTS
+-- =============================================
+
+IF OBJECT_ID('dbo.Reports', 'U') IS NULL
+BEGIN
+    CREATE TABLE dbo.Reports
+    (
+        ReportId INT IDENTITY(1,1) PRIMARY KEY,
+        ReporterId INT NOT NULL,
+        ReportedUserId INT NULL,
+        Category NVARCHAR(100) NOT NULL,
+        Subject NVARCHAR(80) NULL,
+        RequestReference NVARCHAR(50) NULL,
+        Location NVARCHAR(250) NOT NULL,
+        Description NVARCHAR(1000) NOT NULL,
+        ReportDate DATETIME2 NOT NULL DEFAULT GETUTCDATE(),
+        Status NVARCHAR(30) NOT NULL DEFAULT 'Pending',
+        AdminRemarks NVARCHAR(500) NULL,
+        ReviewedAt DATETIME2 NULL,
+        CONSTRAINT FK_Reports_Reporter
+            FOREIGN KEY (ReporterId) REFERENCES dbo.Users(UserId),
+        CONSTRAINT FK_Reports_ReportedUser
+            FOREIGN KEY (ReportedUserId) REFERENCES dbo.Users(UserId)
+    );
+END
+GO
+
+IF COL_LENGTH('dbo.Reports', 'ReportedUserId') IS NULL
+BEGIN
+    ALTER TABLE dbo.Reports ADD ReportedUserId INT NULL;
+END
+GO
+
+IF COL_LENGTH('dbo.Reports', 'Subject') IS NULL
+BEGIN
+    ALTER TABLE dbo.Reports ADD Subject NVARCHAR(80) NULL;
+END
+GO
+
+IF COL_LENGTH('dbo.Reports', 'RequestReference') IS NULL
+BEGIN
+    ALTER TABLE dbo.Reports ADD RequestReference NVARCHAR(50) NULL;
+END
+GO
+
+IF NOT EXISTS (
+    SELECT 1 FROM sys.foreign_keys
+    WHERE name = 'FK_Reports_ReportedUser'
+      AND parent_object_id = OBJECT_ID('dbo.Reports')
+)
+BEGIN
+    ALTER TABLE dbo.Reports
+    ADD CONSTRAINT FK_Reports_ReportedUser
+        FOREIGN KEY (ReportedUserId) REFERENCES dbo.Users(UserId);
+END
+GO
+
+-- =============================================
+-- 7. INDEXES
 -- =============================================
 
 IF NOT EXISTS (
@@ -262,8 +328,38 @@ BEGIN
 END
 GO
 
+IF NOT EXISTS (
+    SELECT 1 FROM sys.indexes
+    WHERE name = 'IX_Reports_Status'
+      AND object_id = OBJECT_ID('dbo.Reports')
+)
+BEGIN
+    CREATE INDEX IX_Reports_Status ON dbo.Reports(Status);
+END
+GO
+
+IF NOT EXISTS (
+    SELECT 1 FROM sys.indexes
+    WHERE name = 'IX_Reports_ReporterId'
+      AND object_id = OBJECT_ID('dbo.Reports')
+)
+BEGIN
+    CREATE INDEX IX_Reports_ReporterId ON dbo.Reports(ReporterId);
+END
+GO
+
+IF NOT EXISTS (
+    SELECT 1 FROM sys.indexes
+    WHERE name = 'IX_Reports_ReportedUserId'
+      AND object_id = OBJECT_ID('dbo.Reports')
+)
+BEGIN
+    CREATE INDEX IX_Reports_ReportedUserId ON dbo.Reports(ReportedUserId);
+END
+GO
+
 -- =============================================
--- 7. DISPLAY CREATED TABLES
+-- 8. DISPLAY CREATED TABLES
 -- =============================================
 
 SELECT TABLE_NAME
